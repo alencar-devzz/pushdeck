@@ -1371,9 +1371,29 @@ async function zipFast(o,r,b,sig){const url=`https://api.github.com/repos/${o}/$
  const resp=await fetch(url,{headers:{Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'},cache:'no-store',signal:sig});
  if(!resp.ok){let m=resp.statusText;try{m=(await resp.json()).message||m}catch(e){}throw new Error(resp.status+' '+m)}
  const len=+resp.headers.get('content-length')||0;let blob;
- if(resp.body&&resp.body.getReader){const rd=resp.body.getReader(),ch=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;OP.set(fmt(got)+(len?' de '+fmt(len):''),len?got/len*100:null)}blob=new Blob(ch,{type:'application/zip'})}
+ if(resp.body&&resp.body.getReader){const rd=resp.body.getReader(),ch=[];let got=0,lt=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;if(Date.now()-lt>120){lt=Date.now();OP.set(fmt(got)+(len?' de '+fmt(len):''),len?got/len*100:null)}}blob=new Blob(ch,{type:'application/zip'})}
  else blob=await resp.blob();
  if(!await isZip(blob))throw new Error('o GitHub não devolveu um .zip válido');return blob}
+/* nativo: o Android baixa o .zip direto pro disco (sem passar o arquivo inteiro em base64 pela ponte JS) */
+async function zipNative(o,r,b,name,sig){
+ const F=window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem;
+ if(!F||typeof F.downloadFile!=='function')throw new Error('download nativo indisponível');
+ const url=`https://api.github.com/repos/${o}/${r}/zipball/${encodeURIComponent(b)}`,path='Pushdeck/'+name;
+ let lis=null,last=0;
+ try{lis=await F.addListener('progress',p=>{const n=Date.now();if(n-last<150)return;last=n;const got=p.bytes||0,len=p.contentLength||0;OP.set(fmt(got)+(len>0?' de '+fmt(len):''),len>0?got/len*100:null)})}catch(e){}
+ const dl=dir=>F.downloadFile({url,path,directory:dir,recursive:true,progress:true,headers:{Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'},connectTimeout:30000,readTimeout:300000});
+ const job=(async()=>{
+  let dir='DOCUMENTS',where='Documentos/'+path;
+  try{await dl(dir)}
+  catch(e1){try{if(F.requestPermissions)await F.requestPermissions();await dl(dir)}
+   catch(e2){try{dir='EXTERNAL';where='pasta do app: '+path;await dl(dir)}catch(e3){throw new Error(e3.message||e2.message||e1.message||'falha no download')}}}
+  const st=await F.stat({path,directory:dir});
+  if(!st||!(st.size>0))throw new Error('arquivo vazio');
+  if(st.size<4096){const f=await F.readFile({path,directory:dir});if(!String(f.data||'').startsWith('UEs'))throw new Error('o GitHub não devolveu um .zip válido')}
+  return{dir,where,size:st.size}})();
+ const gone=new Promise((_,no)=>sig.addEventListener('abort',()=>no(Object.assign(new Error('Operação interrompida'),{aborted:true})),{once:true}));
+ job.then(x=>{if(sig.aborted)F.deleteFile({path,directory:x.dir}).catch(()=>{})},()=>{});
+ try{return await Promise.race([job,gone])}finally{lis&&lis.remove&&lis.remove()}}
 async function zipBuild(o,r,b,sig){await loadZip();
  let tr=S.tree,trunc=!!S.trunc;
  if(!(S.treeFor===o+'/'+r+'@'+b&&tr.length)){OP.set('Lendo a lista de arquivos...',null);const t=await GH.req(`/repos/${o}/${r}/git/trees/${encodeURIComponent(b)}?recursive=1`,{signal:sig});tr=t.tree;trunc=!!t.truncated}
@@ -1386,11 +1406,11 @@ async function zipBuild(o,r,b,sig){await loadZip();
     if(!rs.ok){let m=rs.statusText;try{m=(await rs.json()).message||m}catch(e){}throw new Error(rs.status+' '+m)}
     return await rs.arrayBuffer()}
    catch(e){if(aborted(e,sig))throw e;if(n<2&&/Failed to fetch|network|rate limit|\b(502|503|504)\b/i.test(e.message)){await new Promise(k=>setTimeout(k,800*(n+1)));continue}throw new Error(x.path+': '+e.message)}}};
- const work=async()=>{while(nx<fl.length){const x=fl[nx++];try{const buf=await get(x);zip.file(root+x.path,buf,{binary:true});bytes+=buf.byteLength;done++;if(done%4===0||done===fl.length)OP.set(`${done} de ${fl.length} arquivos · ${fmt(bytes)}`,done/fl.length*90)}catch(e){nx=1e9;throw e}}};
- await Promise.all(Array.from({length:Math.min(6,fl.length)},work));
+ const work=async()=>{while(nx<fl.length){const x=fl[nx++];try{const buf=await get(x);zip.file(root+x.path,buf,{binary:true,compression:BINQ.test(x.path)?'STORE':'DEFLATE',compressionOptions:{level:1}});bytes+=buf.byteLength;done++;if(done%4===0||done===fl.length)OP.set(`${done} de ${fl.length} arquivos · ${fmt(bytes)}`,done/fl.length*90)}catch(e){nx=1e9;throw e}}};
+ await Promise.all(Array.from({length:Math.min(12,fl.length)},work));
  if(sig.aborted)throw stop();
  $('#op-x').hidden=true;OP.set('Compactando...',92);
- return await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3},streamFiles:true},m=>OP.set('Compactando '+Math.round(m.percent)+'%',90+m.percent/10))}
+ return await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:1},streamFiles:true},m=>OP.set('Compactando '+Math.round(m.percent)+'%',90+m.percent/10))}
 async function saveZip(blob,name){
  if(isNat()){const F=window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem;
   if(F){const data=await blobB64(blob),w=dir=>F.writeFile({path:'Pushdeck/'+name,data,directory:dir,recursive:true});
@@ -1404,6 +1424,8 @@ async function downloadZip(){
  const [o,r]=rv(),b=P['p-branch'].v;if(!GH.token||!r||!b)return toast('Conecte e escolha um repositório',1);
  const name=`${r}-${b.replace(/[\/\\]/g,'-')}.zip`,ac=OP.start('Baixando '+name),sig=ac.signal;
  try{let blob;
+  if(isNat()){try{OP.set('Baixando direto pro aparelho...',null);const w=await zipNative(o,r,b,name,sig);toast('Salvo em '+w.where+' ('+fmt(w.size)+')');OP.end();return}
+   catch(e){if(aborted(e,sig))throw e;console.warn('download nativo falhou:',e)}}
   try{OP.set('Pedindo o .zip ao GitHub...',null);blob=await zipFast(o,r,b,sig)}
   catch(e){if(aborted(e,sig))throw e;console.warn('zip direto falhou:',e);OP.set('Método direto falhou ('+(e.message||e)+'). Baixando arquivo por arquivo...',null);blob=await zipBuild(o,r,b,sig)}
   if(sig.aborted)throw Object.assign(new Error('Operação interrompida'),{aborted:true});
