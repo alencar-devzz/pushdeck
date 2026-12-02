@@ -46,7 +46,8 @@ body{background:var(--bg);color:var(--fg);font:400 14px/1.4 'Manrope',system-ui,
 .large{font-size:clamp(34px,8.5vw,52px);font-weight:800;letter-spacing:-.04em;line-height:1.02}
 .sub{color:var(--mut);font-size:14px;margin-top:4px}
 .who{flex:none;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:8px 13px;border-radius:99px;background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);box-shadow:var(--glass-sh)}
-.tab{display:none}.tab.on{display:block}
+.tab{display:none}.tab.on{display:block;animation:fadein .15s ease}
+@keyframes fadein{from{opacity:0}}
 .sec{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:26px 0 8px 18px;font-weight:600}
 .group{background:var(--card);border-radius:26px;overflow:hidden;border:1px solid var(--line)}
 .r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 18px;border-bottom:1px solid var(--line);width:100%;background:none;color:inherit;font:inherit;text-align:left;border-left:0;border-right:0;border-top:0}
@@ -83,6 +84,7 @@ button.r{cursor:pointer;transition:background .25s}button.r:active{background:va
 .circ{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mut);background:transparent;cursor:pointer;position:relative;transition:transform .35s var(--spring),background .2s,border-color .2s;margin:0}
 .circ:checked{background:var(--blue);border-color:var(--blue)}.circ:checked:after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.circ:active{transform:scale(.8)}
 .x{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,69,58,.16);position:relative;cursor:pointer;transition:transform .35s var(--spring)}.x:active{transform:scale(.8)}
+.item.out{height:0!important;padding-top:0;padding-bottom:0;border-bottom-width:0;opacity:0;pointer-events:none;transition:opacity .12s ease,height .18s ease .06s,padding .18s ease .06s,border-width .18s ease .06s}
 .x:before,.x:after{content:"";position:absolute;left:8px;top:12px;width:10px;height:2px;border-radius:2px;background:var(--red);transform:rotate(45deg)}.x:after{transform:rotate(-45deg)}
 .sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:99px;background:rgba(120,120,128,.4);position:relative;cursor:pointer;flex:none;margin:0;transition:background .3s}
 .sw:before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:transform .45s var(--spring),width .25s}
@@ -1470,7 +1472,7 @@ $('#f-files').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};$('#
 let rq=0;function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderNow()})}
 function renderNow(){
  const q=$('#filter').value.toLowerCase(),st=f=>S.paths.has(full(f))?'rep':'new';
- let l=S.files.filter(f=>full(f).toLowerCase().includes(q));
+ let l=S.files.filter(f=>!f.gone&&full(f).toLowerCase().includes(q));
  l.sort((a,b)=>S.sort==='size'?b.size-a.size:S.sort==='status'?st(a).localeCompare(st(b)):a.rel.localeCompare(b.rel));
  $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':'NOVO'}</span><button class="x"></button></div>`).join(''):'<div class="empty">Fila vazia</div>';
  const sel=S.files.filter(f=>f.sel),rep=sel.filter(f=>st(f)==='rep').length;
@@ -1485,7 +1487,7 @@ $('#difflist').addEventListener('click',async e=>{const b=e.target.closest('.dto
  b.textContent='fechar diff';body.hidden=false;if(body.dataset.done)return;body.innerHTML='<div class="dl skip">calculando...</div>';
  const p=full(f),isNew=!S.paths.has(p);try{const text=await f.blob.text();body.innerHTML=await computeDiff(p,text,isNew)}catch(e){body.innerHTML='<div class="dl skip">arquivo binário — sem diff de texto</div>'}body.dataset.done=1});
 $('#list').addEventListener('change',e=>{const it=e.target.closest('.item');if(!it)return;const f=S.files.find(x=>x.id==it.dataset.id);if(e.target.type==='checkbox'){f.sel=e.target.checked;buzz(6);render()}else{f.rel=clean(e.target.value)||f.rel;render()}});
-$('#list').addEventListener('click',e=>{if(e.target.classList.contains('x')){S.files=S.files.filter(f=>f.id!=e.target.closest('.item').dataset.id);buzz(8);render()}});
+$('#list').addEventListener('click',e=>{if(e.target.classList.contains('x')){const it=e.target.closest('.item');if(!it||it.classList.contains('out'))return;const id=it.dataset.id,f=S.files.find(x=>x.id==id);if(f)f.gone=1;buzz(8);it.style.height=it.offsetHeight+'px';it.style.overflow='hidden';void it.offsetHeight;it.classList.add('out');setTimeout(()=>{S.files=S.files.filter(x=>x.id!=id);render()},250)}});
 $('#filter').oninput=render;
 $('#b-all').onclick=()=>{S.files.forEach(f=>f.sel=true);render()};$('#b-none').onclick=()=>{S.files.forEach(f=>f.sel=false);render()};
 $('#b-rm').onclick=()=>{S.files=S.files.filter(f=>!f.sel);render()};$('#b-clear').onclick=()=>{S.files=[];render()};
