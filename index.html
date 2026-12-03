@@ -889,6 +889,31 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 .ide.stu .wel h3{font-size:20px;font-weight:300;letter-spacing:0;color:var(--vtx);margin-bottom:6px}
 .ide.stu .wel .btns .btn{height:30px;padding:0 14px;border-radius:4px;background:var(--vac);color:#fff;font-size:12.5px;font-weight:500}
 .ide.stu .wel .btns .btn.gray{background:var(--vsi);color:var(--vtx)}
+
+/* celular: explorador abre inteiro, deslizando da esquerda para a direita (como o menu principal) */
+.ide.stu .xsc{display:none}
+@media(max-width:820px){
+.ide.stu .ex{position:absolute;z-index:15;left:0;top:0;bottom:0;width:min(84%,330px);box-shadow:10px 0 30px rgba(0,0,0,.4);transition:transform .22s ease-out;opacity:1;visibility:visible;transform:none}
+.ide.stu.nex .ex{width:min(84%,330px);opacity:1;transform:translateX(-104%);box-shadow:none;visibility:hidden;transition:transform .22s ease-out,visibility 0s .22s}
+.ide.stu .exw{width:100%}
+.ide.stu .sash{display:none}
+.ide.stu .xsc{display:block;position:absolute;inset:0;z-index:14;background:rgba(0,0,0,.4);opacity:1;transition:opacity .22s}
+.ide.stu.nex .xsc{opacity:0;pointer-events:none}
+.ide.stu .row{height:30px;font-size:14px}
+.ide.stu .exa button{height:32px}
+}
+
+/* celular: o explorador abre inteiro como uma gaveta (igual ao menu principal) */
+.ide.stu .scr{display:none}
+@media(max-width:820px){
+.ide.stu .ex{position:absolute;left:0;top:0;bottom:0;z-index:20;width:min(84vw,340px);box-shadow:10px 0 34px rgba(0,0,0,.5);transition:transform .2s ease-out,visibility 0s}
+.ide.stu .exw{width:100%}
+.ide.stu.nex .ex{width:min(84vw,340px);transform:translateX(-104%);opacity:1;visibility:hidden;box-shadow:none;transition:transform .2s ease-out,visibility 0s .2s}
+.ide.stu .sash{display:none}
+.ide.stu:not(.nex) .scr{display:block;position:absolute;inset:0;z-index:19;background:rgba(0,0,0,.4);animation:vfade .15s ease-out}
+.ide.stu .row{height:32px;font-size:14px}
+.ide.stu .exa button{height:34px}
+}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -963,13 +988,14 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 
 <section class="tab" id="t-editor"><div class="ide stu" id="ide">
 <div class="top"><button class="hbg" data-rail title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="x-tg" title="Explorador (Ctrl+B)"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button><div class="ttl" id="ttl"></div><button id="ed-commit" class="cbtn" title="Commit direto (Ctrl+Enter)"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zM3 12h6m6 0h6"/></svg><span class="t">Commit</span><b id="cb"></b></button></div>
-<div class="mid">
+<div class="mid"><div class="xsc" id="x-scrim"></div>
 <aside class="ex"><div class="exw">
 <div class="exh"><b>Explorador</b></div>
 <div class="exa"><button id="x-nf" title="Novo arquivo"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M12 11v6M9 14h6"/></svg></button><button id="x-nd" title="Nova pasta"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 11v6M9 14h6"/></svg></button><button id="x-rl" title="Recarregar do GitHub"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7M21 4v4h-4"/></svg></button><button id="x-cl" title="Recolher tudo"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button id="x-ms" title="Selecionar vários"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg></button></div>
 <input id="x-q" placeholder="Filtrar arquivos" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="xbar" id="x-bar" hidden><span id="x-cnt"></span><button type="button" id="x-del">Excluir</button><button type="button" id="x-cx">Cancelar</button></div>
 <div class="xroot" id="x-root"></div><div class="tree" id="x-tree" tabindex="0"></div>
 </div></aside>
+<div class="scr" id="x-scr"></div>
 <div class="sash" id="sash" title="Arraste para ajustar (toque duplo: padrão)"></div>
 <div class="edm"><div class="wp" id="wp"></div><div class="wpv"></div>
 <div class="tabs" id="tabs"><div id="ed-tabs"></div></div>
@@ -1677,7 +1703,7 @@ $('#rtree').onclick=e=>{const n=e.target.closest('.node');if(!n)return;const p=n
 $('#b-del').onclick=()=>{const ps=[...S.sel].filter(p=>S.paths.has(p));if(!ps.length)return toast('Marque arquivos primeiro',1);delPaths(ps,()=>{S.sel.clear();renderRepo()})};
 
 /* ---------- editor (estilo VS Code) ---------- */
-const ED={tabs:[],cur:null,open:new Set(),sel:new Set(),fs:+cfg('fs',13),ex:cfg('exo',1)!==0,n:0,fm:null,cw:0};
+const ED={tabs:[],cur:null,open:new Set(),sel:new Set(),fs:+cfg('fs',13),ex:innerWidth>820&&cfg('exo',1)!==0,n:0,fm:null,cw:0};
 const ta=$('#ed-code'),hle=$('#hl'),gut=$('#gut'),ide=$('#ide'),sc=$('#sc'),cv=$('#cv');
 const LN={js:'JavaScript',json:'JSON',css:'CSS',html:'HTML',md:'Markdown',py:'Python',c:'C / C++ / Java',sql:'SQL','':'Texto'};
 const EXT={js:'js',mjs:'js',cjs:'js',jsx:'js',ts:'js',tsx:'js',json:'json',jsonc:'json',css:'css',scss:'css',sass:'css',less:'css',html:'html',htm:'html',xml:'html',svg:'html',vue:'html',svelte:'html',md:'md',markdown:'md',py:'py',yml:'py',yaml:'py',toml:'py',ini:'py',sh:'py',bash:'py',zsh:'py',env:'py',rb:'py',ps1:'py',java:'c',c:'c',h:'c',cpp:'c',cc:'c',hpp:'c',cs:'c',go:'c',rs:'c',kt:'c',swift:'c',dart:'c',php:'c',sql:'sql'};
@@ -1847,7 +1873,7 @@ function reveal(){const p=pos(),lh=LH(),y=PT+(p.ln-1)*lh,x=PL+p.col*cw(),H=sc.cl
  if(y<sc.scrollTop+lh)sc.scrollTop=y-lh;else if(y+lh*2>sc.scrollTop+H)sc.scrollTop=y+lh*2-H;
  if(x<sc.scrollLeft+8)sc.scrollLeft=Math.max(0,x-40);else if(x+G+24>sc.scrollLeft+W)sc.scrollLeft=x+G+48-W}
 function status(){const t=cur(),p=pos(),d=ED.tabs.filter(dirty).length;$('#sb-pos').textContent=t?`${p.ln}:${p.col}`:'';$('#sb-lang').textContent=t?FT[ftype(t.p)].n:'';$('#sb-size').textContent=t?fmt(ta.value.length):'';$('#sb-br').textContent='⎇ '+(P['p-branch'].v||'—');$('#sb-dirty').textContent=d?d+' não salvo(s)':'';badge()}
-function layout(){ide.classList.toggle('nex',!ED.ex);setCfg('exo',ED.ex?1:0)}
+function layout(){ide.classList.toggle('nex',!ED.ex);if(innerWidth>820)setCfg('exo',ED.ex?1:0)}
 function zoom(d){ED.fs=Math.max(10,Math.min(24,ED.fs+d));setCfg('fs',ED.fs);ide.style.setProperty('--fs',ED.fs+'px');ide.style.setProperty('--lh',LH()+'px');ED.cw=0;ED.n=0;paint()}
 /* desfazer / refazer, pontos de restauração */
 function snap(t){if(!t)return;if(t.u[t.ui].x===t.text)return;t.u=t.u.slice(0,t.ui+1);t.u.push({x:t.text,a:t===cur()?ta.selectionStart:t.ss,b:t===cur()?ta.selectionEnd:t.se});{const cap=t.text.length>1e5?25:t.text.length>2e4?60:150;while(t.u.length>cap)t.u.shift()}t.ui=t.u.length-1;btns()}
@@ -1990,7 +2016,7 @@ async function openFile(p,txt){p=clean(p);if(!p)return;let t=ED.tabs.find(x=>x.p
  show(p)}
 function show(p){stash();ED.cur=p;const t=cur();ta.value=t.text;ED.n=0;ED.hd=0;paint();sc.scrollTop=t.st;sc.scrollLeft=t.sl;ta.setSelectionRange(t.ss,t.se);if(ED.hw)hlRender();marks();$('#wel').hidden=true;flash();
  let a=p.split('/'),ch=false;a.pop();while(a.length){const d=a.join('/');if(!ED.open.has(d)){ED.open.add(d);ch=true}a.pop()}
- if(innerWidth>820)ta.focus();renderTabs();crumb();ch?exTree():exMark()}
+ if(innerWidth>820)ta.focus();else if(ED.ex){ED.ex=false;layout()}renderTabs();crumb();ch?exTree():exMark()}
 async function closeTab(p,f){const t=ED.tabs.find(x=>x.p===p);if(!t)return;if(p===ED.cur)stash();
  if(!f&&dirty(t)&&!await dlg({title:'Fechar sem salvar?',text:`"${nm(p)}" tem alterações não salvas.`,ok:'Fechar mesmo assim',cancel:'Voltar',danger:true}))return;
  const i=ED.tabs.findIndex(x=>x.p===p);if(i<0)return;ED.ts&&ED.ts.delete(p);ED.tabs.splice(i,1);if(ED.cur===p){const n=ED.tabs[Math.min(i,ED.tabs.length-1)];if(n)show(n.p);else{ED.cur=null;ta.value='';ED.n=0;paint();$('#wel').hidden=false;renderTabs();crumb();exTree()}}else{renderTabs();exTree()}}
@@ -2189,11 +2215,17 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('ed-on')||!$
  if(C&&k==='s'){e.preventDefault();saveQ()}else if(C&&k==='p'){e.preventDefault();qOpen()}else if(C&&k==='g'){e.preventDefault();qOpen(':')}
  else if(C&&k==='b'){e.preventDefault();ED.ex=!ED.ex;layout()}else if(C&&(k==='f'||k==='h')){e.preventDefault();fOpen(k==='h')}else if(C&&k==='enter'){e.preventDefault();commitPanel()}else if(k==='escape'){$('#cm').hidden=true;qp.hidden=true}});
 addEventListener('beforeunload',e=>{if(ED.tabs.some(dirty)){e.preventDefault();e.returnValue=''}});
+$('#x-scr').onclick=()=>{ED.ex=false;layout()};
+(()=>{let x0=0,y0=0,ok=0;const m=$('.mid');
+ m.addEventListener('touchstart',e=>{const t=e.touches[0],r=ide.getBoundingClientRect();x0=t.clientX;y0=t.clientY;ok=innerWidth<=820?(ED.ex?1:(t.clientX-r.left<26?2:0)):0},{passive:true});
+ m.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=Math.abs(t.clientY-y0);
+  if(ok===2&&dx>55&&dy<45){ED.ex=true;layout()}else if(ok===1&&dx<-55&&dy<45){ED.ex=false;layout()}ok=0},{passive:true})})();
 zoom(0);layout();
 (()=>{const sh=$('#sash'),ex=$('.ex');let sx=0,sw=0,on=0,nw=0;
  sh.addEventListener('pointerdown',e=>{if(e.button>0)return;on=1;sx=e.clientX;sw=ex.getBoundingClientRect().width;ide.classList.add('dragx');try{sh.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  sh.addEventListener('pointermove',e=>{if(!on)return;nw=Math.max(96,Math.min(Math.max(160,ide.clientWidth*.7),sw+e.clientX-sx));ide.style.setProperty('--exw',nw+'px')});
  const end=()=>{if(!on)return;on=0;ide.classList.remove('dragx');if(nw)setCfg('exw',Math.round(nw));marks()};
+ $('#x-scrim').onclick=()=>{ED.ex=false;layout()};
  sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);
  sh.addEventListener('dblclick',()=>{ide.style.removeProperty('--exw');setCfg('exw',0)});
  const w0=cfg('exw',0);if(w0)ide.style.setProperty('--exw',w0+'px')})();
