@@ -494,7 +494,7 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 .ide .exh button.on{background:var(--fg);color:var(--bg)}
 .ldg{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--eb) 78%,transparent);color:var(--el);font-size:13px;font-weight:600}
 .ldg[hidden]{display:none}
-.ldg i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--fg);animation:spin .7s linear infinite}
+.ldg>i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--fg);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* editor liso: animação só de opacidade (nada de camadas gigantes), sem blur sobre o texto, transições curtas */
 .ide{will-change:auto}
@@ -985,6 +985,31 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 .ide.stu .top .bc .bs{color:var(--vtx2);padding:4px 6px}
 .ide.stu .top .bc .bs:hover,.ide.stu .top .bc .bs[aria-expanded=true]{background:var(--vhv);color:var(--vtx)}
 .ide.stu .top .bc .bs[aria-current=page]{color:var(--vtx)}
+/* ---------- skeletons (esqueletos de carregamento) ---------- */
+:root{--sk-hi:rgba(255,255,255,.12)}
+[data-theme=light]{--sk-hi:rgba(255,255,255,.75)}
+.ide{--sk-base:color-mix(in srgb,var(--ef) 9%,transparent);--sk-hi:color-mix(in srgb,var(--ef) 17%,transparent)}
+.sk{display:block;flex:none;max-width:100%;border-radius:6px;background-color:var(--sk-base,var(--fill));background-image:linear-gradient(90deg,transparent 25%,var(--sk-hi) 37%,transparent 63%);background-size:400% 100%;background-repeat:no-repeat;animation:sk 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes sk{from{background-position:100% 50%}to{background-position:0 50%}}
+.sk.pill{border-radius:99px}.sk.in{display:inline-block;vertical-align:middle}
+.sk-w{display:block}
+.sk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sk-node{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;min-height:36px;border-bottom:1px solid var(--line)}
+.sk-node.two{min-height:52px}.sk-node:last-child{border-bottom:0}
+.sk-tx{flex:1;min-width:0;display:grid;gap:7px}
+.sk-acc{display:grid;gap:8px}
+.sk-acct{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.sk-am{flex:1;min-width:0;display:grid;gap:7px}
+.sk-av{border-radius:50%}
+.stat>.sk:first-child{margin-bottom:6px}
+.sk-cols{display:flex;align-items:flex-end;gap:3px;height:110px}
+.sk-cols .sk{flex:1;min-width:2px;border-radius:4px 4px 0 0}
+.sk-ex{display:flex;align-items:center;gap:8px;height:26px;padding-right:12px}
+.sk-code{position:absolute;inset:0;padding:16px 14px;display:grid;align-content:start;gap:14px;overflow:hidden}
+.sk-ln{display:flex;align-items:center;gap:16px}
+.ldg{background:var(--eb)}
+.ldg span{position:relative;z-index:1;padding:7px 14px;border-radius:99px;background:var(--eb);border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.sk{animation:none!important}}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -1014,7 +1039,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div class="group"><div class="r"><span class="l">Token</span><div class="tkw"><input id="token" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="ib" id="tk-eye" title="Mostrar token" aria-label="Mostrar token" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="ib" id="tk-cp" title="Copiar token" aria-label="Copiar token"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div></div><div class="r"><span class="l">Apelido</span><input id="acc-label" type="text" placeholder="opcional, ex: pessoal" autocapitalize="off"></div></div>
     <div class="btns"><button class="btn" id="b-conn">Conectar</button><button class="btn gray" id="b-acc-save">Salvar conta</button></div>
     <div class="sec">Contas salvas neste aparelho</div>
-    <div class="acc-wrap" id="acc-list"><div class="acc-empty">Abrindo o banco de dados...</div></div>
+    <div class="acc-wrap" id="acc-list"><div class="sk-w" role="status"><span class="sk-sr">Carregando…</span><div aria-hidden="true"><div class="sk-acc"><div class="sk-acct"><i class="sk sk-av" style="width:42px;height:42px"></i><div class="sk-am"><i class="sk" style="width:38%;height:13px"></i><i class="sk" style="width:64%;height:10px"></i></div><i class="sk pill" style="width:58px;height:30px"></i></div><div class="sk-acct"><i class="sk sk-av" style="width:42px;height:42px"></i><div class="sk-am"><i class="sk" style="width:30%;height:13px"></i><i class="sk" style="width:52%;height:10px"></i></div><i class="sk pill" style="width:58px;height:30px"></i></div></div></div></div></div>
     <div class="acc-db" id="acc-db"></div>
   </div><div class="pane" data-n="Destino">
     <div class="sec">Destino</div>
@@ -1074,7 +1099,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 <div class="tabs" id="tabs"><div id="ed-tabs"></div></div>
 <div class="inf"><span id="crumb"></span></div>
 <div class="surf"><div class="sc" id="sc"><div class="cv" id="cv"><div id="cl"></div><div id="fm"></div><div class="gut" id="gut"><div id="ge"></div><i id="gm"></i><div id="gn"></div><b id="gl"></b></div><div class="cod" id="cod"><div id="er"></div><pre id="hl"></pre><textarea id="ed-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div></div>
-<div class="ldg" id="ed-ld" hidden><i></i><span></span></div><div class="wel" id="wel"><div><div class="wi"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4m8-8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Editor</h3><div>Abra um arquivo no explorador ou crie um novo</div><div class="btns"><button class="btn sm" id="w-nf">Novo arquivo</button><button class="btn gray sm" id="w-op">Abrir arquivo</button></div></div></div></div>
+<div class="ldg" id="ed-ld" hidden role="status"><div class="sk-code" aria-hidden="true"><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:0px;flex:1"><i class="sk" style="width:68%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:0px;flex:1"><i class="sk" style="width:60%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:18px;flex:1"><i class="sk" style="width:86%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:18px;flex:1"><i class="sk" style="width:52%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:36px;flex:1"><i class="sk" style="width:74%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:36px;flex:1"><i class="sk" style="width:56%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:18px;flex:1"><i class="sk" style="width:80%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:0px;flex:1"><i class="sk" style="width:46%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:0px;flex:1"><i class="sk" style="width:68%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:18px;flex:1"><i class="sk" style="width:60%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:36px;flex:1"><i class="sk" style="width:86%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:36px;flex:1"><i class="sk" style="width:52%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:36px;flex:1"><i class="sk" style="width:74%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:18px;flex:1"><i class="sk" style="width:56%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:0px;flex:1"><i class="sk" style="width:80%;height:10px"></i></div></div><div class="sk-ln"><i class="sk" style="width:20px;height:9px"></i><div style="padding-left:0px;flex:1"><i class="sk" style="width:46%;height:10px"></i></div></div></div><span></span></div><div class="wel" id="wel"><div><div class="wi"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4m8-8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Editor</h3><div>Abra um arquivo no explorador ou crie um novo</div><div class="btns"><button class="btn sm" id="w-nf">Novo arquivo</button><button class="btn gray sm" id="w-op">Abrir arquivo</button></div></div></div></div>
 </div>
 </div>
 <div class="find" id="fb" hidden><div><input id="f-q" placeholder="Buscar" autocapitalize="off"><button id="f-cs" title="Diferenciar maiúsculas">Aa</button><span id="f-c"></span><button id="f-p">↑</button><button id="f-n">↓</button><button id="f-x">✕</button></div><div id="f-rw"><input id="f-r" placeholder="Substituir" autocapitalize="off"><button id="f-r1">Substituir</button><button id="f-ra">Todos</button></div></div>
@@ -1201,6 +1226,29 @@ let CRUMB_ON=false;
 const S={files:[],paths:new Set(),tree:[],id:0,busy:false,sel:new Set(),sort:'path',cfg:JSON.parse(localStorage.pd_cfg||'{}'),hist:JSON.parse(localStorage.pd_hist||'[]')};
 const cfg=(k,d)=>S.cfg[k]??d,setCfg=(k,v)=>{S.cfg[k]=v;localStorage.pd_cfg=JSON.stringify(S.cfg)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- skeletons: esqueletos de carregamento ---------- */
+const SK=(()=>{
+ const W=[68,52,80,60,74,46,86,56],rg=k=>Array.from({length:k},(_,i)=>i),
+ s=(w,h,x)=>`<i class="sk${x?' '+x:''}" style="width:${w};height:${h}"></i>`,
+ box=h=>`<div class="sk-w" role="status"><span class="sk-sr">Carregando…</span><div aria-hidden="true">${h}</div></div>`,
+ rows=(k,o={})=>box(rg(k).map(i=>`<div class="sk-node${o.two?' two':''}"><div class="sk-tx">${s(W[i*3%8]+'%','12px')}${o.two?s(Math.round(W[(i*3+4)%8]*.6)+'%','9px'):''}</div>${o.ew===0?'':s(o.ew||'40px',o.eh||'12px',o.r?'pill':'')}</div>`).join('')),
+ acct=k=>box(`<div class="sk-acc">${rg(k).map(i=>`<div class="sk-acct">${s('42px','42px','sk-av')}<div class="sk-am">${s(i%2?'30%':'38%','13px')}${s(i%2?'52%':'64%','10px')}</div>${s('58px','30px','pill')}</div>`).join('')}</div>`),
+ stats=k=>`<div class="stats">${rg(k).map(()=>`<div class="stat">${s('56%','10px')}${s('38%','20px')}</div>`).join('')}</div>`,
+ sec=()=>`<div class="sec">${s('90px','11px')}</div>`,
+ group=k=>`<div class="group">${rg(k).map(i=>`<div class="r">${s(['34%','28%','38%','30%','36%','26%'][i%6],'11px')}${s(['22%','30%','18%','26%','20%','24%'][i%6],'11px')}</div>`).join('')}</div>`,
+ bars=k=>`<div class="group mg">${rg(k).map(i=>`<div class="mrow">${s(W[i*3%8]+'%','11px')}${s(['92%','74%','58%','44%','32%','24%'][i%6],'8px','pill')}${s('26px','11px')}</div>`).join('')}</div>`,
+ H=[34,52,28,66,44,80,38,58,72,30,48,62,40,76,54,32,68,46,84,36,56,70,42,60,50,78,34,64,44,52],
+ cols=()=>`<div class="group mc"><div class="sk-cols">${H.map(h=>`<i class="sk" style="height:${h}%"></i>`).join('')}</div><div class="colx">${s('34px','9px')}${s('56px','9px')}${s('26px','9px')}</div></div>`,
+ MT={resumo:()=>stats(4)+sec()+group(6),ativ:()=>stats(3)+sec()+cols()+sec()+bars(4),lang:()=>`<div style="margin-bottom:12px">${s('100%','12px','pill')}</div>`+bars(5),act:()=>stats(4)+sec()+bars(3)+sec()+bars(3)};
+ return{rows,acct,
+  met:k=>box((MT[k]||MT.resumo)()),
+  ex:k=>box(rg(k).map(i=>`<div class="sk-ex" style="padding-left:${12+[0,0,1,1,2,1,0,1,1,0][i%10]*14}px">${s('14px','14px')}${s(Math.round(W[i*5%8]*.7)+'%','10px')}</div>`).join('')),
+  inl:w=>s(w,'11px','in'),
+  /* mostra o esqueleto só quando ainda não há conteúdo deste mesmo contexto (recarregar não pisca) */
+  start(el,ctx,html){if(!el)return;el.setAttribute('aria-busy','true');if(ctx!=null&&el.dataset.ctx===ctx&&el.firstElementChild&&!el.querySelector('.sk-w'))return;el.innerHTML=html},
+  done(el,ctx){if(!el)return;el.removeAttribute('aria-busy');if(ctx==null)delete el.dataset.ctx;else el.dataset.ctx=ctx},
+  fail(el,msg){if(!el)return;el.removeAttribute('aria-busy');if(el.querySelector('.sk-w')){el.innerHTML='<div class="empty">'+esc(msg)+'</div>';delete el.dataset.ctx}}};
+})();
 const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 const clean=p=>String(p).replace(/\\/g,'/').replace(/^\/+|\/+$/g,'').replace(/\/{2,}/g,'/');
 const buzz=ms=>{if(cfg('haptic',true)&&navigator.vibrate)try{navigator.vibrate(ms||8)}catch(e){}};
@@ -1520,12 +1568,13 @@ pick('p-sort','Ordenar por',()=>[{v:'path',l:'Caminho',i:'path'},{v:'size',l:'Ta
 async function connect(){
  const tk=$('#token').value.trim();if(!tk)return toast('Informe o token',1);
  GH.token=tk;$('#b-conn').textContent='Conectando...';
+ const ld=['p-repo','p-repo2','p-branch'].map(id=>$('#'+id+' .pv')),old=ld.map(e=>e.textContent);ld.forEach(e=>e.innerHTML=SK.inl('86px'));
  try{const u=await GH.req('/user');S.me=u;sessionStorage.pd_token=tk;await Acc.onConnect(tk,u);
   $('#dot').classList.add('on');$('#who').textContent=u.login;
   repos=await GH.req('/user/repos?per_page=100&sort=pushed');if(!repos.length)throw new Error('Nenhum repositório encontrado para este token');
   const last=cfg('lastRepo'),rp=repos.find(r=>r.full_name===last)||repos[0];setRepo(rp.full_name);
   toast('Conectado como '+u.login);$('#b-conn').textContent='Reconectar';await loadBranches();renderAccounts()}
- catch(e){GH.token='';$('#b-conn').textContent='Conectar';toast('Falha: '+e.message,1)}}
+ catch(e){GH.token='';$('#b-conn').textContent='Conectar';ld.forEach((e,i)=>{if(e.querySelector('.sk'))e.textContent=old[i]});toast('Falha: '+e.message,1)}}
 /* ---------- banco de dados local (SQLite no navegador) + contas ---------- */
 /* SQLite roda em WebAssembly (sql.js) e o arquivo do banco fica no IndexedDB. O token é criptografado (AES-GCM) com uma chave que nunca sai do aparelho. */
 const KV={db:null,
@@ -1589,7 +1638,7 @@ const Acc={cur:null,
    if(localStorage.pd_accounts||localStorage.pd_token){localStorage.removeItem('pd_accounts');localStorage.removeItem('pd_token');DBX.persist()}}catch(e){console.warn('migração de contas:',e)}}};
 const ago2=ms=>{if(!ms)return'nunca usada';const m=Math.round((Date.now()-ms)/6e4);return m<1?'usada agora':m<60?'usada há '+m+' min':m<1440?'usada há '+Math.round(m/60)+' h':'usada há '+Math.round(m/1440)+' d'};
 function renderAccounts(){const b=$('#acc-list'),n=$('#acc-db');if(!b)return;
- if(!DBX.ready){b.innerHTML='<div class="acc-empty">Abrindo o banco de dados...</div>';n.textContent='';return}
+ if(!DBX.ready){b.innerHTML=SK.acct(2);n.textContent='';return}
  const L=Acc.list();
  b.innerHTML=L.length?L.map((a,i)=>{const on=!!Acc.cur&&a.fp===Acc.cur,ini=esc((a.label||a.login||'?').trim().charAt(0));
   return `<div class="acct${on?' on':''}" data-id="${a.id}"><div class="av"><span>${ini}</span>${a.avatar?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(a.avatar)}${a.avatar.includes('?')?'&amp;':'?'}s=84" onerror="this.remove()">`:''}</div><div class="am"><b>${esc(a.label||'conta')}</b><small>${a.login?'@'+esc(a.login)+' · ':''}${ago2(a.last)}${a.uses>1?' · '+a.uses+' usos':''}</small></div><div class="aa">${on?'<span class="tag rep">Conectada</span>':'<button type="button" class="btn sm" data-a="use">Usar</button>'}${KB.btn('acc')}</div></div>`}).join(''):'<div class="acc-empty">Nenhuma conta salva ainda<small>Cole um token acima e toque em Salvar conta</small></div>';
@@ -1622,16 +1671,20 @@ async function loadBranches(){
 async function loadTree(){
  const [o,r]=rv(),b=P['p-branch'].v;if(!r||!b)return;
  S.origCache=new Map();wsSwitch(o+'/'+r);
+ const tk=o+'/'+r+'@'+b,fresh=S.treeFor!==tk;S.ldTree=fresh;
+ if(fresh){SK.start($('#rtree'),null,SK.rows(8));$('#rinfo').innerHTML=SK.inl('240px');exTree()}
  try{const t=await GH.req(`/repos/${o}/${r}/git/trees/${encodeURIComponent(b)}?recursive=1`);S.tree=t.tree;S.treeFor=o+'/'+r+'@'+b;S.trunc=!!t.truncated;
   S.paths=new Set(S.tree.filter(x=>x.type==='blob').map(x=>x.path));dirs=S.tree.filter(x=>x.type==='tree').map(x=>x.path).sort();
   const kd=P['p-dest'].v;setPick('p-dest',dirs.includes(kd)?kd:'');renderRepo();render();pv()}
- catch(e){S.tree=[];S.paths=new Set();dirs=[];toast('Árvore: '+e.message,1)}}
+ catch(e){S.tree=[];S.paths=new Set();dirs=[];toast('Árvore: '+e.message,1)}
+ finally{S.ldTree=false;$('#rtree').removeAttribute('aria-busy');if(!S.tree.length){try{renderRepo()}catch(_){}exTree()}}}
 /* ---------- branches e pull requests ---------- */
 pick('p-pr-head','De (head)',()=>branches.map(b=>({v:b,l:b})));pick('p-pr-base','Para (base)',()=>branches.map(b=>({v:b,l:b})));
 async function loadBranchList(){const [o,r]=rv();if(!GH.token||!r)return;
+ const box=$('#br-list'),ck=o+'/'+r;SK.start(box,ck,SK.rows(4,{ew:'76px',eh:'26px',r:1}));
  try{const bs=await GH.req(`/repos/${o}/${r}/branches?per_page=100`),def=(repos.find(x=>x.full_name===o+'/'+r)||{}).default_branch;
-  $('#br-list').innerHTML=bs.length?bs.map(b=>`<div class="node" data-n="${esc(b.name)}"><span>⎇ ${esc(b.name)}${b.name===def?' (padrão)':''}${b.name===P['p-branch'].v?' · atual':''}</span><span style="display:flex;gap:10px;align-items:center"><button type="button" class="btn gray sm" data-use style="padding:5px 10px">Usar</button>${KB.btn('br')}</span></div>`).join(''):'<div class="empty">Sem branches</div>'}
- catch(e){toast(e.message,1)}}
+  $('#br-list').innerHTML=bs.length?bs.map(b=>`<div class="node" data-n="${esc(b.name)}"><span>⎇ ${esc(b.name)}${b.name===def?' (padrão)':''}${b.name===P['p-branch'].v?' · atual':''}</span><span style="display:flex;gap:10px;align-items:center"><button type="button" class="btn gray sm" data-use style="padding:5px 10px">Usar</button>${KB.btn('br')}</span></div>`).join(''):'<div class="empty">Sem branches</div>';SK.done(box,ck)}
+ catch(e){SK.fail(box,e.message);toast(e.message,1)}}
 $('#b-br-new').onclick=async()=>{const name=$('#br-name').value.trim();if(!name)return toast('Informe um nome',1);const [o,r]=rv();if(!r)return toast('Escolha um repositório',1);
  try{await GH.createBranch(o,r,name,P['p-branch'].v);toast('Branch criada: '+name);$('#br-name').value='';await loadBranches();await loadBranchList()}catch(e){toast(e.message,1)}};
 $('#br-list').onclick=async e=>{const node=e.target.closest('.node');if(!node)return;const name=node.dataset.n;
@@ -1639,9 +1692,10 @@ $('#br-list').onclick=async e=>{const node=e.target.closest('.node');if(!node)re
 async function delBranch(name){const [o,r]=rv();if(!await dlg({title:'Apagar branch "'+name+'"?',text:'Isso não pode ser desfeito pelo app.',ok:'Apagar',danger:true}))return;
   try{await GH.deleteBranch(o,r,name);toast('Branch apagada');await loadBranchList()}catch(e){toast(e.message,1)}}
 async function loadPRs(){const [o,r]=rv();if(!GH.token||!r)return;
+ const box=$('#pr-list'),ck=o+'/'+r;SK.start(box,ck,SK.rows(3,{two:1,ew:'86px',eh:'26px',r:1}));
  try{const prs=await GH.prs(o,r,'open');
-  $('#pr-list').innerHTML=prs.length?prs.map(p=>`<div class="node" data-n="${p.number}" data-u="${esc(p.html_url)}" data-t="${esc(p.title)}"><span>#${p.number} ${esc(p.title)}<br><small style="color:var(--mut)">${esc(p.head.ref)} → ${esc(p.base.ref)}</small></span><span style="display:flex;gap:10px;align-items:center"><button type="button" class="btn gray sm" data-merge style="padding:6px 12px">Merge</button>${KB.btn('pr')}</span></div>`).join(''):'<div class="empty">Nenhum PR aberto</div>'}
- catch(e){toast(e.message,1)}}
+  $('#pr-list').innerHTML=prs.length?prs.map(p=>`<div class="node" data-n="${p.number}" data-u="${esc(p.html_url)}" data-t="${esc(p.title)}"><span>#${p.number} ${esc(p.title)}<br><small style="color:var(--mut)">${esc(p.head.ref)} → ${esc(p.base.ref)}</small></span><span style="display:flex;gap:10px;align-items:center"><button type="button" class="btn gray sm" data-merge style="padding:6px 12px">Merge</button>${KB.btn('pr')}</span></div>`).join(''):'<div class="empty">Nenhum PR aberto</div>';SK.done(box,ck)}
+ catch(e){SK.fail(box,e.message);toast(e.message,1)}}
 $('#b-pr-new').onclick=async()=>{const [o,r]=rv(),head=P['p-pr-head'].v,base=P['p-pr-base'].v,title=$('#pr-title').value.trim();
  if(!r)return toast('Escolha um repositório',1);if(!head||!base)return toast('Escolha head e base',1);if(head===base)return toast('Head e base não podem ser iguais',1);
  try{const pr=await GH.createPR(o,r,title||(head+' → '+base),head,base);toast('PR aberto: #'+pr.number);$('#pr-title').value='';await loadPRs()}catch(e){toast(e.message,1)}};
@@ -1650,26 +1704,28 @@ $('#pr-list').onclick=async e=>{const b=e.target.closest('[data-merge]');if(!b)r
  try{await GH.mergePR(o,r,n);toast('PR #'+n+' mesclado');await loadPRs();await loadTree()}catch(e){toast(e.message,1)}};
 /* ---------- issues ---------- */
 async function loadIssues(){const [o,r]=rv();if(!GH.token||!r)return;
+ const box=$('#is-list'),ck=o+'/'+r;SK.start(box,ck,SK.rows(4,{ew:'26px',eh:'26px',r:1}));
  try{const is=await GH.issues(o,r,'open');
-  $('#is-list').innerHTML=is.length?is.map(x=>`<div class="node" data-n="${x.number}" data-u="${esc(x.html_url)}" data-t="${esc(x.title)}"><span>#${x.number} ${esc(x.title)}</span><span style="display:flex;gap:10px;align-items:center">${KB.btn('is')}</span></div>`).join(''):'<div class="empty">Nenhuma issue aberta</div>'}
- catch(e){toast(e.message,1)}}
+  $('#is-list').innerHTML=is.length?is.map(x=>`<div class="node" data-n="${x.number}" data-u="${esc(x.html_url)}" data-t="${esc(x.title)}"><span>#${x.number} ${esc(x.title)}</span><span style="display:flex;gap:10px;align-items:center">${KB.btn('is')}</span></div>`).join(''):'<div class="empty">Nenhuma issue aberta</div>';SK.done(box,ck)}
+ catch(e){SK.fail(box,e.message);toast(e.message,1)}}
 async function closeIssue(n){const [o,r]=rv();
  try{await GH.setIssueState(o,r,n,'closed');toast('Issue #'+n+' fechada');await loadIssues()}catch(e){toast(e.message,1)}}
 $('#b-is-new').onclick=async()=>{const [o,r]=rv(),title=$('#is-title').value.trim();if(!r)return toast('Escolha um repositório',1);if(!title)return toast('Informe um título',1);
  try{const is=await GH.createIssue(o,r,title,$('#is-body').value.trim());toast('Issue criada: #'+is.number);$('#is-title').value='';$('#is-body').value='';await loadIssues()}catch(e){toast(e.message,1)}};
 /* ---------- pages e actions ---------- */
 async function loadPages(){const [o,r]=rv(),el=$('#pg-state');if(!el)return;if(!GH.token||!r){el.textContent='-';return}
- el.textContent='carregando...';const pg=await GH.getPages(o,r);
+ const ck=o+'/'+r;if(el.dataset.ctx!==ck){el.innerHTML=SK.inl('78px');el.setAttribute('aria-busy','true')}const pg=await GH.getPages(o,r);el.removeAttribute('aria-busy');el.dataset.ctx=ck;
  el.innerHTML=pg?`<a href="${pg.html_url||'#'}" target="_blank" rel="noopener" style="color:var(--teal)">ativo · ${esc(pg.status||'building')}</a>`:'não ativado';}
 $('#b-pg-enable').onclick=async()=>{const [o,r]=rv(),b=P['p-branch'].v;if(!r)return toast('Escolha um repositório',1);
  try{await GH.enablePages(o,r,b,'/');toast('Pages ativado nesta branch');await loadPages()}catch(e){toast(e.message,1)}};
 $('#b-pg-reload').onclick=loadPages;
 async function loadRuns(){const [o,r]=rv(),box=$('#ac-list');if(!box)return;if(!GH.token||!r)return;
+ const ck=o+'/'+r;SK.start(box,ck,SK.rows(4,{two:1,ew:'28px',eh:'28px',r:1}));
  try{const d=await GH.runs(o,r),rs=d.workflow_runs||[];
   box.innerHTML=rs.length?rs.map(x=>{const ok=x.conclusion==='success',fail=x.conclusion==='failure',run=x.status==='in_progress'||x.status==='queued';
    const dot=run?'mid':ok?'ok':fail?'bad':'mid';
-   return `<div class="node" data-id="${x.id}" data-u="${esc(x.html_url)}" data-f="${fail?1:''}"><span><span class="badge-dot ${dot}"></span>${esc(x.name||x.display_title||'workflow')}<br><small style="color:var(--mut)">${esc(x.head_branch)} · ${x.status}${x.conclusion?' · '+x.conclusion:''}</small></span><span style="display:flex;gap:10px;align-items:center">${KB.btn('ru')}</span></div>`}).join(''):'<div class="empty">Nenhuma execução encontrada</div>'}
- catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>';toast(e.message,1)}}
+   return `<div class="node" data-id="${x.id}" data-u="${esc(x.html_url)}" data-f="${fail?1:''}"><span><span class="badge-dot ${dot}"></span>${esc(x.name||x.display_title||'workflow')}<br><small style="color:var(--mut)">${esc(x.head_branch)} · ${x.status}${x.conclusion?' · '+x.conclusion:''}</small></span><span style="display:flex;gap:10px;align-items:center">${KB.btn('ru')}</span></div>`}).join(''):'<div class="empty">Nenhuma execução encontrada</div>';SK.done(box,ck)}
+ catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>';SK.done(box);toast(e.message,1)}}
 $('#b-ac-reload').onclick=loadRuns;
 async function rerunRun(id){const [o,r]=rv();
  try{await GH.rerun(o,r,id);toast('Reexecutando...');setTimeout(loadRuns,1500)}catch(e){toast(e.message,1)}}
@@ -1770,7 +1826,7 @@ async function downloadZip(){
 $('#b-zip').onclick=downloadZip;$('#b-zip2').onclick=downloadZip;
 /* ---------- busca no código ---------- */
 async function codeSearch(){const [o,r]=rv(),q=$('#codesearch').value.trim();if(!GH.token||!r)return toast('Conecte e escolha um repositório',1);if(!q)return toast('Digite algo para buscar',1);
- const box=$('#codesearch-res');box.innerHTML='<div class="empty">Buscando...</div>';
+ const box=$('#codesearch-res');box.innerHTML=SK.rows(4,{ew:0});
  try{const res=await GH.searchCode(o,r,q);
   box.innerHTML=res.items&&res.items.length?res.items.map(it=>`<div class="node" data-p="${esc(it.path)}"><span>${esc(it.path)}</span><span></span></div>`).join(''):'<div class="empty">Nada encontrado</div>'}
  catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>';toast(e.message,1)}}
@@ -2268,7 +2324,7 @@ function exTreeNow(){if(!ide.offsetParent)return;const q=$('#x-q').value.toLower
  if(q)[...m.values()].filter(e=>e.t==='f'&&e.p.toLowerCase().includes(q)).sort((a,b)=>a.p.localeCompare(b.p)).slice(0,500).forEach(e=>out.push(R(e,0,1)));
  else{m.forEach(e=>{const k=par(e.p);(kids.get(k)||kids.set(k,[]).get(k)).push(e)});
   const walk=(k,d)=>(kids.get(k)||[]).sort((a,b)=>(a.t===b.t?0:a.t==='d'?-1:1)||nm(a.p).localeCompare(nm(b.p))).forEach(e=>{out.push(R(e,d));if(e.t==='d'&&ED.open.has(e.p))walk(e.p,d+1)});walk('',0)}ED.rp=now;
- $('#x-tree').innerHTML=out.join('')||'<div class="qe">Conecte e escolha um repositório, ou crie um arquivo novo</div>';exReveal()}
+ $('#x-tree').innerHTML=out.join('')||(S.ldTree?SK.ex(10):'<div class="qe">Conecte e escolha um repositório, ou crie um arquivo novo</div>');exReveal()}
 function exReveal(){const T=$('#x-tree'),r=$('.row.on',T);if(!r)return;const a=T.getBoundingClientRect(),b=r.getBoundingClientRect();if(b.top<a.top||b.bottom>a.bottom)T.scrollTop+=b.top-a.top-a.height/2+b.height/2}
 $('#x-q').oninput=exTree;
 $('#x-tree').onclick=e=>{const r=e.target.closest('.row');if(!r){if(!ED.multi){ED.sel.clear();exSel()}return}const p=r.dataset.p,a=e.target.closest('button');
@@ -2485,15 +2541,17 @@ async function loadMetrics(force){const t=$('#t-metricas'),key=MK[t.ps[t.cur].da
  if(!GH.token||!r){box.innerHTML=mempty('Conecte e escolha um repositório (Enviar › Conta e Destino)');return}
  const ck=key+'|'+o+'/'+r+'|'+b;
  if(!force&&MET[ck]&&Date.now()-MET[ck].t<6e4){box.innerHTML=MET[ck].h;return}
- box.innerHTML=mempty('Carregando...');
+ box.innerHTML=SK.met(key);box.setAttribute('aria-busy','true');
  try{const h=key==='resumo'?await metResumo(o,r):key==='ativ'?await metAtiv(o,r,b):key==='lang'?await metLang(o,r):await metAct(o,r);MET[ck]={t:Date.now(),h};box.innerHTML=h}
- catch(e){box.innerHTML=mempty(esc(e.message));toast(e.message,1)}}
+ catch(e){box.innerHTML=mempty(esc(e.message));toast(e.message,1)}
+ box.removeAttribute('aria-busy')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-mref]')){buzz(6);loadMetrics(true)}});
 
 /* ---------- commits, desfazer e historico ---------- */
 async function loadCommits(){const [o,r]=rv(),b=P['p-branch'].v;if(!GH.token||!r)return;
+ const box=$('#clist'),ck=o+'/'+r+'@'+b;SK.start(box,ck,SK.rows(6,{two:1,ew:'28px',eh:'28px',r:1}));
  try{const cs=await GH.req(`/repos/${o}/${r}/commits?sha=${encodeURIComponent(b)}&per_page=30`);
-  $('#clist').innerHTML=cs.length?cs.map(c=>`<div class="node" data-sha="${c.sha}" data-u="${esc(c.html_url)}" data-m="${esc(c.commit.message.split('\n')[0])}"><span>${c.sha.slice(0,7)}  ${esc(c.commit.message.split('\n')[0])}<br><small style="color:var(--mut)">${new Date(c.commit.author.date).toLocaleString('pt-BR')}</small></span><span style="display:flex;gap:10px;align-items:center;flex:none">${KB.btn('cm')}</span></div>`).join(''):'<div class="empty">Sem commits</div>'}catch(e){toast(e.message,1)}}
+  $('#clist').innerHTML=cs.length?cs.map(c=>`<div class="node" data-sha="${c.sha}" data-u="${esc(c.html_url)}" data-m="${esc(c.commit.message.split('\n')[0])}"><span>${c.sha.slice(0,7)}  ${esc(c.commit.message.split('\n')[0])}<br><small style="color:var(--mut)">${new Date(c.commit.author.date).toLocaleString('pt-BR')}</small></span><span style="display:flex;gap:10px;align-items:center;flex:none">${KB.btn('cm')}</span></div>`).join(''):'<div class="empty">Sem commits</div>';SK.done(box,ck)}catch(e){SK.fail(box,e.message);toast(e.message,1)}}
 $('#b-creload').onclick=loadCommits;
 async function restoreCommit(sha){const [o,r]=rv(),br=P['p-branch'].v;
  if(!await dlg({title:'Restaurar este commit?',text:`Cria um novo commit em ${o}/${r}@${br} com os arquivos exatamente como estavam em ${sha.slice(0,7)}. Nada é apagado do histórico.`,ok:'Restaurar',danger:true}))return;
