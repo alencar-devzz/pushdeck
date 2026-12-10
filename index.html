@@ -1010,23 +1010,15 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 .ldg{background:var(--eb)}
 .ldg span{position:relative;z-index:1;padding:7px 14px;border-radius:99px;background:var(--eb);border:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.sk{animation:none!important}}
-/* ===== Elastic switch (sutil): estica um pouco ao mover e assenta com leve compressão ===== */
-.sw{--sw-t:16px;--sw-d:18px;--sw-sp:.36s;--sw-ease:cubic-bezier(.3,0,.2,1);transition:background .25s ease}
-.sw:before{transition:transform .3s var(--ease);will-change:transform,width}
-.sw.sw-in,.sw.sw-out{animation:sw-track var(--sw-sp) var(--sw-ease)}
-.sw.sw-in:before{animation:sw-on var(--sw-sp) var(--sw-ease)}
-.sw.sw-out:before{animation:sw-off var(--sw-sp) var(--sw-ease)}
-@keyframes sw-track{0%,100%{transform:scale(1)}45%{transform:scale(1.03,.97)}}
-@keyframes sw-on{
- 0%{transform:translateX(0);width:var(--sw-d)}
- 45%{transform:translateX(calc(var(--sw-t) * .55));width:calc(var(--sw-d) + 5px)}
- 75%{transform:translateX(calc(var(--sw-t) + 1px));width:calc(var(--sw-d) - 1px)}
- 100%{transform:translateX(var(--sw-t));width:var(--sw-d)}}
-@keyframes sw-off{
- 0%{transform:translateX(var(--sw-t));width:var(--sw-d)}
- 45%{transform:translateX(calc(var(--sw-t) * .3));width:calc(var(--sw-d) + 5px)}
- 75%{transform:translateX(0);width:calc(var(--sw-d) - 1px)}
- 100%{transform:translateX(0);width:var(--sw-d)}}
+/* ===== Elastic switch (fluido): deslize suave + esticada contínua, sem trancos ===== */
+.sw{--sw-d:18px;--sw-sp:.5s;transition:background .3s ease}
+.sw:before{transition:transform .5s cubic-bezier(.22,1,.36,1);will-change:transform,width,translate}
+.sw.sw-in,.sw.sw-out{animation:sw-track var(--sw-sp) ease-in-out}
+.sw.sw-in:before{animation:sw-on var(--sw-sp) ease-in-out}
+.sw.sw-out:before{animation:sw-off var(--sw-sp) ease-in-out}
+@keyframes sw-track{0%,100%{transform:scale(1)}35%{transform:scale(1.03,.975)}}
+@keyframes sw-on{0%,100%{width:var(--sw-d)}35%{width:calc(var(--sw-d) + 5px)}}
+@keyframes sw-off{0%,100%{width:var(--sw-d);translate:0}35%{width:calc(var(--sw-d) + 5px);translate:-5px}}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
