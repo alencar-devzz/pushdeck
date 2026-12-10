@@ -923,6 +923,18 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 .dpl .opt{min-height:30px;padding:5px 9px;border-radius:6px;font-size:12.5px}
 .dpl .empty{padding:10px;font-size:12px}
 .dpi .dps{width:100%;min-width:0;height:30px;padding:0 8px 0 30px;font-size:12px;border-radius:7px;background-position:9px center;background-size:14px}
+.ddg.duo{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.duo .dd{max-width:100%}.duo #p-sort .dt{min-width:112px}.duo #p-sort .dp{left:auto;right:0}
+.qbar{display:flex;gap:2px;overflow-x:auto;margin:12px 0 8px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+.qbar button{flex:1 0 auto;height:30px;padding:0 6px;border:0;border-radius:7px;background:none;color:var(--fg);font:500 11.5px Inter,sans-serif;cursor:pointer}
+.qbar button:active{background:var(--fill)}.qbar .dg{color:#ff6b62}.qbar button:disabled{opacity:.3;pointer-events:none}
+.qterm{border:1px solid #14532d;border-radius:10px;overflow:hidden;background:#020a04;font-family:'JetBrains Mono',monospace;color:#33ff77}
+.qterm .thd{display:flex;justify-content:space-between;padding:7px 12px;font-size:11px;border-bottom:1px solid #14532d;background:#06140a}
+.qterm #list{margin:0;border:0;border-radius:0;box-shadow:none;min-height:160px;max-height:50dvh;overflow:auto;background:linear-gradient(rgba(0,8,2,var(--td,.7)),rgba(0,8,2,var(--td,.7))),var(--tw,none) center/cover,#020a04}
+.qterm .empty{color:#33ff77;font:12px 'JetBrains Mono',monospace;text-align:left;padding:12px}.qterm .empty:before{content:"> "}.qterm .empty:after{content:"▋";animation:tblink 1s steps(1) infinite}
+.qterm .item{border-color:rgba(51,255,119,.16)}.qterm .item input[type=text]{color:#b6ffcb;font-family:inherit}.qterm .item small{color:#4fae6e}
+.qterm .item .circ{accent-color:#33ff77;border-color:#33ff77}.qterm .item .circ:checked{background-color:#16a34a}
+.qterm .tag{background:none;color:#33ff77;border:1px solid currentColor;border-radius:3px}.qterm .tag.rep{color:#ffd23f}
+@keyframes tblink{50%{opacity:0}}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -970,12 +982,12 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
   </div>
   <div class="pane" data-n="Publicar">
     <div class="sec">Repositório</div>
-    <div class="ddg"><div class="dd" id="p-repo2"><span class="dl">Repositório</span><button class="dt" type="button"><span class="pv">Conecte primeiro</span></button><div class="dp"><div class="dpi"></div></div></div></div>
+    <div class="ddg duo"><div class="dd" id="p-repo2"><span class="dl">Repositório</span><button class="dt" type="button"><span class="pv">Conecte primeiro</span></button><div class="dp"><div class="dpi"></div></div></div><div class="dd" id="p-sort"><span class="dl">Ordenar por</span><button class="dt" type="button"><span class="pv">Caminho</span></button><div class="dp"><div class="dpi"></div></div></div></div>
     <div class="sec">Arquivos</div>
     <div class="drop" id="drop"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V5m0 0l-4 4m4-4l4 4M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg></div><p>Arraste arquivos, pastas ou .zip</p><div class="btns"><button class="btn gray sm" id="b-files">Arquivos</button><button class="btn gray sm" id="b-folder">Pasta</button><button class="btn gray sm" id="b-paste">Colar código</button></div><input type="file" id="f-files" multiple hidden><input type="file" id="f-folder" webkitdirectory hidden></div>
-    <div class="group" style="margin-top:12px"><div class="r"><span class="l">Filtrar</span><input type="text" id="filter" placeholder="digite para filtrar"></div></div><div class="ddg" style="margin-top:12px"><div class="dd" id="p-sort"><span class="dl">Ordenar por</span><button class="dt" type="button"><span class="pv">Caminho</span></button><div class="dp"><div class="dpi"></div></div></div></div>
-    <div class="btns"><button class="btn gray sm" id="b-all">Marcar todos</button><button class="btn gray sm" id="b-none">Desmarcar</button><button class="btn red sm" id="b-rm">Remover marcados</button><button class="btn red sm" id="b-clear">Limpar</button></div>
-    <div class="list" id="list"><div class="empty">Fila vazia</div></div>
+    <div class="group" style="margin-top:12px"><div class="r"><span class="l">Filtrar</span><input type="text" id="filter" placeholder="digite para filtrar"></div></div>
+    <div class="qbar"><button type="button" id="b-all" class="" disabled>Marcar todos</button><button type="button" id="b-none" class="" disabled>Desmarcar</button><button type="button" id="b-inv" class="" disabled>Inverter</button><button type="button" id="b-rm" class="dg" disabled>Remover</button><button type="button" id="b-clear" class="dg" disabled>Limpar</button></div>
+    <div class="qterm"><div class="thd"><span>fila@pushdeck:~$</span><b id="tcount">0/0</b></div><div class="list" id="list"><div class="empty">aguardando arquivos</div></div></div>
     <div class="sec">Publicar</div>
     <div id="secwarn"></div>
     <div class="bar"><div id="bar"></div></div>
@@ -1094,7 +1106,9 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div class="r"><span class="l">Ignorar</span><input type="text" id="o-ignore" autocapitalize="off"></div>
     <div class="r"><span class="l">Prefixo do commit</span><input type="text" id="o-prefix" placeholder="feat:" autocapitalize="off"></div>
   </div>
-  </div><div class="pane" data-n="Aparência"><div class="sec">Aparência e sessão</div>
+  </div><div class="pane" data-n="Aparência"><div class="sec">Wallpaper do terminal</div>
+  <div class="group"><div class="r" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn gray sm" id="tw-pick">Escolher imagem</button><button type="button" class="btn gray sm" id="tw-rm">Remover</button><input type="file" id="tw-f" accept="image/*" hidden></div><label class="r"><span class="l">Escurecer</span><input type="range" class="rg" id="tw-d" min="20" max="95"></label></div>
+  <div class="sec">Aparência e sessão</div>
   <div class="group">
     <label class="r"><span class="l">Tema claro</span><input class="sw" type="checkbox" data-cfg="light"></label>
     <label class="r"><span class="l">Lembrar conta ao conectar<small style="display:block;color:var(--mut);font-weight:500;font-size:12px">Salva no banco local, com o token criptografado</small></span><input class="sw" type="checkbox" data-cfg="remember"></label>
@@ -1659,7 +1673,8 @@ function renderNow(){
  const q=$('#filter').value.toLowerCase(),st=f=>S.paths.has(full(f))?'rep':'new';
  let l=S.files.filter(f=>!f.gone&&full(f).toLowerCase().includes(q));
  l.sort((a,b)=>S.sort==='size'?b.size-a.size:S.sort==='status'?st(a).localeCompare(st(b)):a.rel.localeCompare(b.rel));
- $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':'NOVO'}</span><button class="x"></button></div>`).join(''):'<div class="empty">Fila vazia</div>';
+ $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':'NOVO'}</span><button class="x"></button></div>`).join(''):`<div class="empty">${S.files.length?'nenhum resultado para o filtro':'aguardando arquivos'}</div>`;
+ qbar(l);
  const sel=S.files.filter(f=>f.sel),rep=sel.filter(f=>st(f)==='rep').length;
  $('#s-files').textContent=sel.length;$('#s-size').textContent=fmt(sel.reduce((a,f)=>a+f.size,0));$('#s-new').textContent=sel.length-rep;$('#s-rep').textContent=rep;$('#s-commits').textContent=S.hist.length;exTree();status();renderDiff();
  const big=sel.filter(f=>f.size>45*1024*1024),sw=$('#secwarn');if(sw)sw.innerHTML=big.length?`<div class="warnbox">⚠ ${big.length} arquivo(s) grande(s) (>45MB) na seleção — o GitHub recusa acima de 100MB e o envio pode demorar</div>`:''}
@@ -1674,8 +1689,15 @@ $('#difflist').addEventListener('click',async e=>{const b=e.target.closest('.dto
 $('#list').addEventListener('change',e=>{const it=e.target.closest('.item');if(!it)return;const f=S.files.find(x=>x.id==it.dataset.id);if(e.target.type==='checkbox'){f.sel=e.target.checked;buzz(6);render()}else{f.rel=clean(e.target.value)||f.rel;render()}});
 $('#list').addEventListener('click',e=>{if(e.target.classList.contains('x')){const it=e.target.closest('.item');if(!it||it.classList.contains('out'))return;const id=it.dataset.id,f=S.files.find(x=>x.id==id);if(f)f.gone=1;buzz(8);it.style.height=it.offsetHeight+'px';it.style.overflow='hidden';void it.offsetHeight;it.classList.add('out');setTimeout(()=>{S.files=S.files.filter(x=>x.id!=id);render()},250)}});
 $('#filter').oninput=render;
-$('#b-all').onclick=()=>{S.files.forEach(f=>f.sel=true);render()};$('#b-none').onclick=()=>{S.files.forEach(f=>f.sel=false);render()};
-$('#b-rm').onclick=()=>{S.files=S.files.filter(f=>!f.sel);render()};$('#b-clear').onclick=()=>{S.files=[];render()};
+const qvis=()=>{const q=$('#filter').value.toLowerCase();return S.files.filter(f=>!f.gone&&full(f).toLowerCase().includes(q))};
+function qbar(l){const n=l.filter(f=>f.sel).length,all=S.files.filter(f=>f.sel).length;
+ $('#b-all').disabled=n===l.length;$('#b-none').disabled=!n;$('#b-inv').disabled=!l.length;$('#b-rm').disabled=!all;$('#b-clear').disabled=!S.files.length;
+ $('#b-rm').textContent=all?`Remover (${all})`:'Remover';$('#tcount').textContent=all+'/'+S.files.length}
+const qmark=fn=>{buzz(6);qvis().forEach(f=>f.sel=fn(f));render()};
+$('#b-all').onclick=()=>qmark(()=>true);$('#b-none').onclick=()=>qmark(()=>false);$('#b-inv').onclick=()=>qmark(f=>!f.sel);
+const qdrop=keep=>{const old=S.files.slice(),out=old.filter(f=>!keep(f));if(!out.length)return;buzz(8);S.files=old.filter(keep);render();
+ toast(out.length+' removido(s) da fila',0,{label:'Desfazer',fn:()=>{S.files=S.files.concat(out.filter(f=>!S.files.includes(f)));render()}})};
+$('#b-rm').onclick=()=>qdrop(f=>!f.sel);$('#b-clear').onclick=()=>qdrop(()=>false);
 
 /* ---------- envio ---------- */
 const b64=blob=>()=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
@@ -2316,7 +2338,17 @@ $('#b-hclear').onclick=()=>{S.hist=[];localStorage.pd_hist='[]';renderHist()};
 /* ---------- ajustes ---------- */
 const theme=()=>document.documentElement.dataset.theme=cfg('light',false)?'light':'dark';
 const glass=()=>document.documentElement.classList.toggle('noglass',!cfg('glass',true));
-const APPV='2026-12-10 · selects compactos';$('#ver').textContent='Versão do app: '+APPV;
+/* wallpaper do terminal */
+function termWp(){const t=$('.qterm'),w=localStorage.pd_termwp,d=cfg('termDim',70);t.style.setProperty('--tw',w?`url(${w})`:'none');t.style.setProperty('--td',d/100);$('#tw-rm').disabled=!w;$('#tw-d').value=d}
+$('#tw-pick').onclick=()=>$('#tw-f').click();
+$('#tw-rm').onclick=()=>{localStorage.removeItem('pd_termwp');termWp()};
+$('#tw-d').oninput=e=>{setCfg('termDim',+e.target.value);termWp()};
+$('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  try{localStorage.pd_termwp=c.toDataURL('image/jpeg',.8);termWp();toast('Wallpaper do terminal aplicado')}catch(x){toast('Sem espaço para salvar a imagem',1)}};
+ im.onerror=()=>toast('Imagem inválida',1);im.src=u};
+termWp();
+const APPV='2026-12-10 · terminal';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 $$('[data-cfg]').forEach(el=>{const k=el.dataset.cfg;el.checked=cfg(k,el.dataset.def==='1');el.onchange=()=>{setCfg(k,el.checked);buzz(8);if(k==='light')theme();if(k==='glass')glass();render()}});
 $('#o-ignore').value=cfg('ignore','.DS_Store,node_modules,.git,Thumbs.db');$('#o-ignore').oninput=e=>setCfg('ignore',e.target.value);
