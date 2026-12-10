@@ -524,10 +524,7 @@ body{font:400 13px/1.5 'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;l
 .topbar{display:flex;align-items:center;gap:10px;margin:0 -16px 18px;padding:0 16px 10px;padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut);min-height:42px;position:sticky;top:0;z-index:5;background:var(--bg)}
 .topbar .hbg{width:30px;height:30px;border-radius:8px;background:none;border:0;box-shadow:none;color:var(--fg)}
 .topbar .hbg svg{width:17px;height:17px;stroke-width:1.7}
-.topbar .vs{width:1px;height:16px;background:var(--line);flex:none}
-.topbar .sp{font-style:normal;opacity:.6}
-.topbar .bc2{color:var(--fg);font-weight:600}
-@media(min-width:821px){.topbar .hbg,.topbar .vs{display:none}}
+@media(min-width:821px){.topbar{display:none}}
 .crumb{display:none}
 .head{gap:10px;margin-bottom:16px;align-items:flex-end}
 .large{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
@@ -914,17 +911,18 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 .ide.stu .row{height:32px;font-size:14px}
 .ide.stu .exa button{height:34px}
 }
-/* ===== menus de navegação em dropdown (aba › subaba), no estilo dos filtros do catálogo ===== */
-.topbar .nt{display:inline-flex;align-items:center;gap:6px;height:32px;max-width:44vw;padding:0 8px 0 12px;border:0;border-radius:10px;background:var(--card2);color:var(--fg);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .3s var(--spring),background .15s}
-.topbar .nt:active{transform:scale(.97)}
-.topbar .nt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.topbar .nt:after{content:"";width:16px;height:16px;flex:none;background:var(--fg);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .25s var(--ease)}
-.topbar .nt.open:after{transform:rotate(180deg)}
-[data-theme=light] .topbar .nt{border:1px solid var(--line)}
-.nmenu{position:fixed;z-index:400;border-radius:12px;background:var(--dd);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s,transform .18s,visibility 0s .18s}
-.nmenu.show{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.nmenu .dpl{max-height:none}
-.nsl{font-size:11.5px;color:var(--mut);padding:10px 12px 4px}.nsl:first-child{padding-top:6px}
+/* ===== selects compactos ===== */
+.ddg{gap:10px;justify-items:start}
+.dd{min-width:0;max-width:100%}
+.dl{display:block;font-size:11px;margin:0 2px 4px}
+.dt{width:auto;min-width:148px;max-width:100%;height:32px;padding:0 8px 0 10px;gap:8px;border-radius:8px;font-size:12.5px}
+.dt:after{width:14px!important;height:14px!important}
+.dp{right:auto;top:calc(100% + 4px);width:max-content;min-width:100%;max-width:min(300px,calc(100vw - 32px))}
+.dpi{border-radius:10px}
+.dpl{padding:4px;max-height:min(36dvh,224px)}
+.dpl .opt{min-height:30px;padding:5px 9px;border-radius:6px;font-size:12.5px}
+.dpl .empty{padding:10px;font-size:12px}
+.dpi .dps{width:100%;min-width:0;height:30px;padding:0 8px 0 30px;font-size:12px;border-radius:7px;background-position:9px center;background-size:14px}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -1346,7 +1344,7 @@ function pick(id,title,opts,onChange,search){P[id]={v:'',title,opts,onChange,sea
 function setPick(id,v){const p=P[id];p.v=v;const o=p.opts().find(x=>x.v===v);$('#'+id+' .pv').textContent=o?o.l:(v||'-')}
 function closeDD(){$$('.dd.open').forEach(d=>d.classList.remove('open'))}
 function openDD(id){const d=$('#'+id),was=d.classList.contains('open');closeDD();if(was)return;const p=P[id],all=p.opts(),box=$('.dpi',d);buzz(8);
- box.innerHTML=(p.search||all.length>8?'<div style="padding:8px 8px 0"><input class="dps" placeholder="Buscar"></div>':'')+'<div class="dpl"></div>';
+ box.innerHTML=(all.length>6?'<div style="padding:4px 4px 0"><input class="dps" placeholder="Buscar"></div>':'')+'<div class="dpl"></div>';
  const q=$('.dps',box),l=$('.dpl',box),draw=()=>{const f=q?q.value.toLowerCase():'',a=all.filter(o=>o.l.toLowerCase().includes(f)).slice(0,300);l.innerHTML=a.length?a.map(o=>`<div class="opt${o.v===p.v?' on':''}" data-v="${esc(o.v)}"><span>${esc(o.l)}</span></div>`).join(''):'<div class="empty">Nada encontrado</div>'};
  draw();if(q)q.oninput=draw;l.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;buzz(10);setPick(id,o.dataset.v);closeDD();p.onChange&&p.onChange(o.dataset.v)};
  d.classList.add('open');setTimeout(()=>{const on=$('.opt.on',l);if(on)l.scrollTop=on.offsetTop-60},60)}
@@ -2255,32 +2253,10 @@ SECS.forEach(([lab,ks])=>{const h=document.createElement('div');h.className='nse
  $$('.sb',g).forEach(b=>b.onclick=()=>{buzz(6);tab(k,+b.dataset.i)});
  $('#nav').append(g)})});
 $('#ind').remove?.();
-/* topo com botão da barra e breadcrumb (aba > subaba) */
+/* topo: só o botão da barra lateral (a navegação fica toda nela) */
 $$('.hbg svg').forEach(v=>v.innerHTML='<rect x="4" y="4" width="16" height="16" rx="3.5"/><path class="pd" d="M9.8 4v16"/><rect class="pn" x="6.6" y="6.6" width="3.2" height="10.8" rx="1.1" fill="currentColor" stroke="none"/>');
-$$('.tab').forEach(t=>{if(t.id==='t-editor')return;const k=t.id.slice(2),h=$(':scope>.head',t),b=h&&$('.hbg',h);if(!h||!b)return;
- const bar=document.createElement('div');bar.className='topbar';bar.append(b);
- bar.insertAdjacentHTML('beforeend','<i class="vs"></i><button type="button" class="nt bc" data-nm="tab"><span>'+esc(NAMES[k])+'</span></button>'+(t.ps?'<i class="sp">›</i><button type="button" class="nt bc2" data-nm="sub"><span></span></button>':''));
- h.before(bar);const c2=$('.bc2',bar);if(c2&&t.go){const g0=t.go;t.go=i=>{g0(i);$('span',c2).textContent=t.ps[i].dataset.n};t.go(t.cur)}});
-
-/* ---------- menus de navegação em dropdown: aba e subaba ---------- */
-const NM=document.createElement('div');NM.className='nmenu';document.body.append(NM);let nmBtn=null;
-function closeNM(){NM.classList.remove('show');if(nmBtn)nmBtn.classList.remove('open');nmBtn=null}
-function openNM(btn){
- const was=btn===nmBtn;closeNM();if(was)return;
- const t=btn.closest('.tab'),k=t.id.slice(2);let h;
- if(btn.dataset.nm==='tab')h=SECS.map(([lab,ks])=>`<div class="nsl">${esc(lab)}</div>`+ks.map(x=>`<div class="opt${x===k?' on':''}" data-t="${x}"><span>${esc(NAMES[x])}</span></div>`).join('')).join('');
- else h=t.ps.map((p,i)=>`<div class="opt${i===t.cur?' on':''}" data-i="${i}"><span>${esc(p.dataset.n)}</span></div>`).join('');
- NM.innerHTML='<div class="dpl">'+h+'</div>';
- const r=btn.getBoundingClientRect(),w=Math.min(Math.max(r.width,230),innerWidth-20),top=r.bottom+6;
- NM.style.cssText=`left:${Math.max(10,Math.min(r.left,innerWidth-w-10))}px;top:${top}px;width:${w}px`;
- NM.firstChild.style.maxHeight=Math.max(160,Math.min(innerHeight-top-14,440))+'px';
- btn.classList.add('open');nmBtn=btn;NM.classList.add('show');
- const on=$('.opt.on',NM);if(on)NM.firstChild.scrollTop=Math.max(0,on.offsetTop-60)}
-document.addEventListener('click',e=>{const b=e.target.closest('.nt');if(b){buzz(6);openNM(b)}});
-document.addEventListener('pointerdown',e=>{if(nmBtn&&!e.target.closest('.nmenu,.nt'))closeNM()});
-NM.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||!nmBtn)return;buzz(10);const k=nmBtn.closest('.tab').id.slice(2);closeNM();if(o.dataset.t)tab(o.dataset.t);else tab(k,+o.dataset.i)});
-addEventListener('resize',closeNM);
-
+$$('.tab').forEach(t=>{if(t.id==='t-editor')return;const h=$(':scope>.head',t),b=h&&$('.hbg',h);if(!h||!b)return;
+ const bar=document.createElement('div');bar.className='topbar';bar.append(b);h.before(bar)});
 
 /* ---------- metricas ---------- */
 const MET={},MK={'Resumo':'resumo','Atividade':'ativ','Linguagens':'lang','Meus envios':'env','Actions':'act'};
@@ -2340,7 +2316,7 @@ $('#b-hclear').onclick=()=>{S.hist=[];localStorage.pd_hist='[]';renderHist()};
 /* ---------- ajustes ---------- */
 const theme=()=>document.documentElement.dataset.theme=cfg('light',false)?'light':'dark';
 const glass=()=>document.documentElement.classList.toggle('noglass',!cfg('glass',true));
-const APPV='2026-12-10 · menus dropdown';$('#ver').textContent='Versão do app: '+APPV;
+const APPV='2026-12-10 · selects compactos';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 $$('[data-cfg]').forEach(el=>{const k=el.dataset.cfg;el.checked=cfg(k,el.dataset.def==='1');el.onchange=()=>{setCfg(k,el.checked);buzz(8);if(k==='light')theme();if(k==='glass')glass();render()}});
 $('#o-ignore').value=cfg('ignore','.DS_Store,node_modules,.git,Thumbs.db');$('#o-ignore').oninput=e=>setCfg('ignore',e.target.value);
