@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pushdeck"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--fill:rgba(120,120,128,.24);--line:rgba(255,255,255,.1);--fg:#fff;--mut:rgba(235,235,245,.6);--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--purple:#bf5af2;--teal:#64d2ff;--pink:#ff375f;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1);--glass:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05));--glass-sh:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.06),0 14px 44px rgba(0,0,0,.45)}
 [data-theme=light]{--bg:#f2f2f7;--card:#fff;--card2:#f2f2f7;--fill:rgba(120,120,128,.16);--line:rgba(0,0,0,.08);--fg:#000;--mut:rgba(60,60,67,.6);--glass:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.5));--glass-sh:inset 0 1px 0 #fff,0 14px 44px rgba(0,0,0,.14)}
@@ -929,6 +929,12 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 #term:empty:before{content:"Nenhuma atividade ainda";display:block;padding-top:8px;color:var(--mut)}
 .tmg{display:flex;justify-content:center;padding:7px 0;border-top:1px solid var(--line);touch-action:none;cursor:ns-resize}
 .tmg i{width:36px;height:4px;border-radius:2px;background:var(--mut);opacity:.5}
+/* texto do terminal */
+#term{font:13.5px/1.55 'Ubuntu Mono',ui-monospace,Menlo,monospace;color:#3dff7a;text-shadow:0 1px 2px #000;background-color:#050805}
+#term>span,#term>b{display:block;padding-left:2ch;text-indent:-2ch}
+#term>*:before{content:"> ";opacity:.6}#term>b:before{content:"$ "}
+#term>b{color:#3dff7a}#term>.ok{color:#5ee7ff}#term>.le{color:#ff5f56}
+#term:empty:before{content:"$ aguardando envio";color:#3dff7a;opacity:.6}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -1163,7 +1169,7 @@ function toast(m,err,act){
   else{t.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s';t.style.transform='';t.style.opacity='';x=y=0;resume()}};
  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
  $('#toasts').append(t);buzz(err?[20,40,20]:10);arm()}
-const log=(m,b)=>{LGR.add(/^ERRO|falha|Falha/.test(m)?'err':'info','terminal',m);const t=$('#term'),d=document.createElement(b?'b':'span');d.textContent='\n'+m;t.append(d);if(t.childNodes.length>1500)for(let k=0;k<300;k++)t.firstChild.remove();t.scrollTop=1e9};
+const log=(m,b)=>{LGR.add(/^ERRO|falha|Falha/.test(m)?'err':'info','terminal',m);const t=$('#term'),d=document.createElement(b?'b':'span');d.textContent=m;d.className=/^ERRO|falha|cancelado|interrompido|sem conexão/i.test(m)?'le':/criado/.test(m)?'ok':'';t.append(d);if(t.childNodes.length>1500)for(let k=0;k<300;k++)t.firstChild.remove();t.scrollTop=1e9};
 function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 
 /* ---------- API do GitHub ---------- */
@@ -2345,9 +2351,9 @@ $('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
 {const g=$('#tm-grip');let y=null,h0=0;g.onpointerdown=e=>{y=e.clientY;h0=$('#term').offsetHeight;g.setPointerCapture(e.pointerId)};
  g.onpointermove=e=>{if(y===null)return;setCfg('termH',Math.round(Math.max(100,Math.min(520,h0+e.clientY-y))));termUI()};g.onpointerup=g.onpointercancel=()=>y=null}
 $('#tm-clear').onclick=()=>{$('#term').textContent=''};
-$('#tm-copy').onclick=()=>{const t=$('#term').textContent.trim();if(!t)return toast('Terminal vazio',1);navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar',1))};
+$('#tm-copy').onclick=()=>{const t=[...$('#term').children].map(x=>x.textContent).join('\n');if(!t)return toast('Terminal vazio',1);navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar',1))};
 termUI();
-const APPV='2026-12-10 · sem simular';$('#ver').textContent='Versão do app: '+APPV;
+const APPV='2026-12-10 · texto de terminal';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 $$('[data-cfg]').forEach(el=>{const k=el.dataset.cfg;el.checked=cfg(k,el.dataset.def==='1');el.onchange=()=>{setCfg(k,el.checked);buzz(8);if(k==='light')theme();if(k==='glass')glass();render()}});
 $('#o-ignore').value=cfg('ignore','.DS_Store,node_modules,.git,Thumbs.db');$('#o-ignore').oninput=e=>setCfg('ignore',e.target.value);
