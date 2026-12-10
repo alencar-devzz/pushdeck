@@ -986,7 +986,6 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div id="secwarn"></div>
     <div class="bar"><div id="bar"></div></div>
     <div class="gorow"><button class="btn xl" id="b-go">Enviar para o GitHub</button><button class="btn gray xl" id="b-stop" hidden>Parar</button></div>
-    <div class="btns"><button class="btn gray" id="b-dry">Simular</button></div>
     <div class="tm"><div class="tmh"><span>Terminal</span><button type="button" class="btn gray sm" id="tm-copy">Copiar</button><button type="button" class="btn gray sm" id="tm-clear">Limpar</button></div><pre id="term"></pre><div class="tmg" id="tm-grip" title="Arraste para redimensionar"><i></i></div></div>
   </div>
 </section>
@@ -1695,13 +1694,13 @@ $('#b-rm').onclick=()=>qdrop(f=>!f.sel);$('#b-clear').onclick=()=>qdrop(()=>fals
 
 /* ---------- envio ---------- */
 const b64=blob=>()=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
-async function send(dry){
+async function send(){
  if(S.busy)return;const [o,r]=rv(),b=P['p-branch'].v;
  if(!GH.token||!r)return toast('Conecte e escolha um repositório',1);
  const sel=S.files.filter(f=>f.sel);if(!sel.length)return toast('Nenhum arquivo marcado',1);
  const files=sel.map(f=>({path:full(f),size:f.blob.size,b64:b64(f.blob)})),msg=(cfg('prefix','')?cfg('prefix','')+' ':'')+($('#msg').value.trim()||'update via pushdeck');
- $('#term').textContent='';log((dry?'SIMULAÇÃO':'ENVIO')+` :: ${o}/${r}@${b} :: ${files.length} arquivo(s)`,1);
- {const rp=files.filter(f=>S.paths.has(f.path)).length;log(`${files.length-rp} novo(s), ${rp} substituído(s)`)}if(dry)return log('nada foi enviado.');
+ $('#term').textContent='';log('ENVIO'+` :: ${o}/${r}@${b} :: ${files.length} arquivo(s)`,1);
+ {const rp=files.filter(f=>S.paths.has(f.path)).length;log(`${files.length-rp} novo(s), ${rp} substituído(s)`)}
  const hits=await scanItems(sel.map(f=>({path:full(f),text:()=>f.blob.text()})));
  if(hits.length){const list=hits.slice(0,12).map(h=>`• ${h.path} — ${h.label}`).join('\n')+(hits.length>12?`\n...e mais ${hits.length-12}`:'');
   if(!await dlg({title:'Possíveis segredos detectados',text:'Encontramos sinais de token, senha ou chave nestes arquivos:\n\n'+list,ok:'Enviar mesmo assim',cancel:'Cancelar',danger:true}))return log('envio cancelado (segredo detectado)',1)}
@@ -1718,7 +1717,7 @@ async function send(dry){
  S.busy=false;S.ac=null;sendUI(false);setTimeout(()=>$('#bar').style.width=0,1600)}
 function sendUI(on){const g=$('#b-go'),s=$('#b-stop');g.disabled=on;g.textContent=on?'Enviando...':'Enviar para o GitHub';s.hidden=!on;s.disabled=false;s.textContent='Parar'}
 $('#b-stop').onclick=()=>{if(!S.ac||S.fin)return;buzz(12);S.ac.abort();const s=$('#b-stop');s.disabled=true;s.textContent='Parando...';log('parando o envio...')};
-$('#b-go').onclick=()=>send(false);$('#b-dry').onclick=()=>send(true);
+$('#b-go').onclick=()=>send();
 
 /* ---------- repositorio: navegar, marcar, excluir ---------- */
 function renderRepo(){
@@ -2348,13 +2347,13 @@ $('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
 $('#tm-clear').onclick=()=>{$('#term').textContent=''};
 $('#tm-copy').onclick=()=>{const t=$('#term').textContent.trim();if(!t)return toast('Terminal vazio',1);navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar',1))};
 termUI();
-const APPV='2026-12-10 · terminal novo';$('#ver').textContent='Versão do app: '+APPV;
+const APPV='2026-12-10 · sem simular';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 $$('[data-cfg]').forEach(el=>{const k=el.dataset.cfg;el.checked=cfg(k,el.dataset.def==='1');el.onchange=()=>{setCfg(k,el.checked);buzz(8);if(k==='light')theme();if(k==='glass')glass();render()}});
 $('#o-ignore').value=cfg('ignore','.DS_Store,node_modules,.git,Thumbs.db');$('#o-ignore').oninput=e=>setCfg('ignore',e.target.value);
 $('#o-prefix').value=cfg('prefix','');$('#o-prefix').oninput=e=>setCfg('prefix',e.target.value);
 $('#b-wipe').onclick=async()=>{if(await dlg({title:'Apagar tudo?',text:'Remove contas salvas, banco de dados, histórico e ajustes deste aparelho.',ok:'Apagar',danger:true})){try{await DBX.wipe()}catch(e){}localStorage.clear();sessionStorage.clear();location.reload()}};
-addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'&&!document.body.classList.contains('ed-on'))send(false);if(e.key==='Escape'){closeDD();closePop()}});
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'&&!document.body.classList.contains('ed-on'))send();if(e.key==='Escape'){closeDD();closePop()}});
 
 /* ---------- app instalavel (PWA) ---------- */
 let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('#b-install').hidden=false});
