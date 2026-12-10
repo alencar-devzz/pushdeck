@@ -922,6 +922,13 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 .qbar .btn{grid-column:span 2;width:100%;min-width:0;height:38px;margin:0;padding:0 6px;justify-content:center;text-align:center;white-space:nowrap}
 .qbar .btn:nth-child(n+4){grid-column:span 3}
 .qbar .btn:disabled{opacity:.35;pointer-events:none}
+.tm{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.tmh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line)}
+.tmh span{flex:1;font-size:13px;font-weight:600;color:var(--fg)}.tmh .btn{margin:0;width:auto}
+#term{margin:0;height:var(--th,200px);overflow:auto;padding:4px 12px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px/1.7 'JetBrains Mono',monospace;color:var(--fg);background:linear-gradient(color-mix(in srgb,var(--card) calc(var(--td,0)*100%),transparent),color-mix(in srgb,var(--card) calc(var(--td,0)*100%),transparent)),var(--tw,none) center/cover}
+#term:empty:before{content:"Nenhuma atividade ainda";display:block;padding-top:8px;color:var(--mut)}
+.tmg{display:flex;justify-content:center;padding:7px 0;border-top:1px solid var(--line);touch-action:none;cursor:ns-resize}
+.tmg i{width:36px;height:4px;border-radius:2px;background:var(--mut);opacity:.5}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -980,7 +987,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div class="bar"><div id="bar"></div></div>
     <div class="gorow"><button class="btn xl" id="b-go">Enviar para o GitHub</button><button class="btn gray xl" id="b-stop" hidden>Parar</button></div>
     <div class="btns"><button class="btn gray" id="b-dry">Simular</button></div>
-    <pre class="term" id="term"></pre>
+    <div class="tm"><div class="tmh"><span>Terminal</span><button type="button" class="btn gray sm" id="tm-copy">Copiar</button><button type="button" class="btn gray sm" id="tm-clear">Limpar</button></div><pre id="term"></pre><div class="tmg" id="tm-grip" title="Arraste para redimensionar"><i></i></div></div>
   </div>
 </section>
 
@@ -1093,7 +1100,9 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div class="r"><span class="l">Ignorar</span><input type="text" id="o-ignore" autocapitalize="off"></div>
     <div class="r"><span class="l">Prefixo do commit</span><input type="text" id="o-prefix" placeholder="feat:" autocapitalize="off"></div>
   </div>
-  </div><div class="pane" data-n="Aparência"><div class="sec">Aparência e sessão</div>
+  </div><div class="pane" data-n="Aparência"><div class="sec">Terminal</div>
+  <div class="group"><div class="r"><span class="l">Wallpaper</span><button type="button" class="btn gray sm" id="tw-pick">Escolher</button><button type="button" class="btn gray sm" id="tw-rm">Remover</button><input type="file" id="tw-f" accept="image/*" hidden></div><label class="r"><span class="l">Escurecer</span><input type="range" class="rg" id="tw-d" min="0" max="95"></label><label class="r"><span class="l">Altura</span><input type="range" class="rg" id="tw-h" min="100" max="520"></label></div>
+  <div class="sec">Aparência e sessão</div>
   <div class="group">
     <label class="r"><span class="l">Tema claro</span><input class="sw" type="checkbox" data-cfg="light"></label>
     <label class="r"><span class="l">Lembrar conta ao conectar<small style="display:block;color:var(--mut);font-weight:500;font-size:12px">Salva no banco local, com o token criptografado</small></span><input class="sw" type="checkbox" data-cfg="remember"></label>
@@ -1692,7 +1701,7 @@ async function send(dry){
  const sel=S.files.filter(f=>f.sel);if(!sel.length)return toast('Nenhum arquivo marcado',1);
  const files=sel.map(f=>({path:full(f),size:f.blob.size,b64:b64(f.blob)})),msg=(cfg('prefix','')?cfg('prefix','')+' ':'')+($('#msg').value.trim()||'update via pushdeck');
  $('#term').textContent='';log((dry?'SIMULAÇÃO':'ENVIO')+` :: ${o}/${r}@${b} :: ${files.length} arquivo(s)`,1);
- files.forEach(f=>log((S.paths.has(f.path)?'~ ':'+ ')+f.path));if(dry)return log('nada foi enviado.');
+ {const rp=files.filter(f=>S.paths.has(f.path)).length;log(`${files.length-rp} novo(s), ${rp} substituído(s)`)}if(dry)return log('nada foi enviado.');
  const hits=await scanItems(sel.map(f=>({path:full(f),text:()=>f.blob.text()})));
  if(hits.length){const list=hits.slice(0,12).map(h=>`• ${h.path} — ${h.label}`).join('\n')+(hits.length>12?`\n...e mais ${hits.length-12}`:'');
   if(!await dlg({title:'Possíveis segredos detectados',text:'Encontramos sinais de token, senha ou chave nestes arquivos:\n\n'+list,ok:'Enviar mesmo assim',cancel:'Cancelar',danger:true}))return log('envio cancelado (segredo detectado)',1)}
@@ -1701,7 +1710,7 @@ async function send(dry){
   if(!await dlg({title:'Erros encontrados no código',text:'O Logger achou problemas que podem quebrar o projeto:\n\n'+list,ok:'Enviar mesmo assim',cancel:'Voltar e corrigir',danger:true})){tab('logger',1);return log('envio cancelado (erros no código)',1)}}
  if(!navigator.onLine){await queueOffline(o,r,b,files,[],msg);if(!cfg('keep',false))S.files=[];render();return}
  S.busy=true;S.fin=false;const ac=new AbortController();S.ac=ac;sendUI(true);
- try{const c=await GH.commit(o,r,b,files,[],msg,(i,n,p)=>{$('#bar').style.width=(i/n*100)+'%';log(`[${i}/${n}] ${p}`)},{signal:ac.signal,final:()=>{S.fin=true;const s=$('#b-stop');s.disabled=true;s.textContent='Finalizando...';log('gravando o commit (esta etapa não pode ser parada)',1)}});
+ try{const c=await GH.commit(o,r,b,files,[],msg,(i,n,p)=>{$('#bar').style.width=(i/n*100)+'%';log(`enviando ${i}/${n}`)},{signal:ac.signal,final:()=>{S.fin=true;const s=$('#b-stop');s.disabled=true;s.textContent='Finalizando...';log('gravando o commit (esta etapa não pode ser parada)',1)}});
   log('commit '+c.sha.slice(0,7)+' criado',1);
   S.hist.unshift({url:`https://github.com/${o}/${r}/commit/${c.sha}`,sha:c.sha,repo:o+'/'+r,branch:b,msg,n:files.length,t:Date.now()});localStorage.pd_hist=JSON.stringify(S.hist.slice(0,200));
   if(!cfg('keep',false))S.files=[];toast('Enviado: '+c.sha.slice(0,7));buzz([30,50,30]);if(cfg('sound',false))beep();await loadTree();renderHist()}
@@ -2323,7 +2332,23 @@ $('#b-hclear').onclick=()=>{S.hist=[];localStorage.pd_hist='[]';renderHist()};
 /* ---------- ajustes ---------- */
 const theme=()=>document.documentElement.dataset.theme=cfg('light',false)?'light':'dark';
 const glass=()=>document.documentElement.classList.toggle('noglass',!cfg('glass',true));
-const APPV='2026-12-10 · menus em 2 colunas';$('#ver').textContent='Versão do app: '+APPV;
+/* terminal: wallpaper e tamanho */
+function termUI(){const t=$('.tm'),w=localStorage.pd_termwp,d=cfg('termDim',60),h=cfg('termH',200);
+ t.style.setProperty('--tw',w?`url(${w})`:'none');t.style.setProperty('--td',w?d/100:0);t.style.setProperty('--th',h+'px');$('#tw-rm').disabled=!w;$('#tw-d').value=d;$('#tw-h').value=h}
+$('#tw-pick').onclick=()=>$('#tw-f').click();
+$('#tw-rm').onclick=()=>{localStorage.removeItem('pd_termwp');termUI()};
+$('#tw-d').oninput=e=>{setCfg('termDim',+e.target.value);termUI()};
+$('#tw-h').oninput=e=>{setCfg('termH',+e.target.value);termUI()};
+$('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  try{localStorage.pd_termwp=c.toDataURL('image/jpeg',.8);termUI();toast('Wallpaper aplicado')}catch(x){toast('Sem espaço para salvar a imagem',1)}};
+ im.onerror=()=>toast('Imagem inválida',1);im.src=u};
+{const g=$('#tm-grip');let y=null,h0=0;g.onpointerdown=e=>{y=e.clientY;h0=$('#term').offsetHeight;g.setPointerCapture(e.pointerId)};
+ g.onpointermove=e=>{if(y===null)return;setCfg('termH',Math.round(Math.max(100,Math.min(520,h0+e.clientY-y))));termUI()};g.onpointerup=g.onpointercancel=()=>y=null}
+$('#tm-clear').onclick=()=>{$('#term').textContent=''};
+$('#tm-copy').onclick=()=>{const t=$('#term').textContent.trim();if(!t)return toast('Terminal vazio',1);navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar',1))};
+termUI();
+const APPV='2026-12-10 · terminal novo';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 $$('[data-cfg]').forEach(el=>{const k=el.dataset.cfg;el.checked=cfg(k,el.dataset.def==='1');el.onchange=()=>{setCfg(k,el.checked);buzz(8);if(k==='light')theme();if(k==='glass')glass();render()}});
 $('#o-ignore').value=cfg('ignore','.DS_Store,node_modules,.git,Thumbs.db');$('#o-ignore').oninput=e=>setCfg('ignore',e.target.value);
