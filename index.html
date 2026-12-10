@@ -934,6 +934,57 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 #term>span,#term>b{display:block;padding-left:2ch;text-indent:-2ch;color:var(--fg)}
 #term>*:before{content:"> ";opacity:.6}#term>b:before{content:"$ "}
 #term:empty:before{content:"$ aguardando envio"}
+/* ===== toast: fechar, contador de repetições, quebra de linha ===== */
+.toast span{word-break:break-word}
+.toast .tn{flex:none;font-style:normal;font-weight:700;font-size:10.5px;line-height:1;padding:3px 6px;border-radius:99px;background:var(--fill);color:var(--mut)}
+.toast .tn.pop{animation:tnp .32s var(--spring)}
+@keyframes tnp{from{transform:scale(1.55)}}
+.toast .tx{flex:none;width:22px;height:22px;border:0;padding:0;border-radius:7px;background:none;cursor:pointer;color:var(--mut);display:grid;place-items:center;transition:background .15s,color .15s}
+.toast .tx:hover{background:var(--fill);color:var(--fg)}
+.toast .tx:after{content:"";width:11px;height:11px;background:currentColor;-webkit-mask:var(--xx) center/contain no-repeat;mask:var(--xx) center/contain no-repeat}
+
+/* ===== kebab (⋮) e menu flutuante ===== */
+.ib.kb{flex:none}
+.ib.kb svg{fill:currentColor;stroke:none}
+.ib.kb[aria-expanded=true]{background:var(--fg);color:var(--bg)}
+.item .ib.kb{width:26px;height:26px}
+.node .ib.kb{width:28px;height:28px;margin:-6px 0 -6px 2px}
+.acct .ib.kb{width:34px;height:34px}
+#kbm{position:fixed;z-index:500;min-width:196px;max-width:min(290px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:6px;border-radius:14px;background:var(--dd);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.5);transform-origin:var(--ox,100%) var(--oy,0);animation:kbin .16s var(--ease,ease)}
+@keyframes kbin{from{opacity:0;transform:scale(.94) translateY(-4px)}}
+#kbm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--fg);font-family:inherit;font-size:13px;font-weight:500;padding:9px 10px;border-radius:9px;cursor:pointer;text-align:left;text-transform:none;letter-spacing:0}
+#kbm button:hover,#kbm button:focus-visible{background:var(--fill);outline:0}
+#kbm button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.8}
+#kbm button .lb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kbm button.on{font-weight:700}
+#kbm button .ck{margin-left:auto;stroke-width:2.2;opacity:1}
+#kbm button.dg{color:#ff6b62}
+#kbm button[disabled]{opacity:.4;pointer-events:none}
+#kbm hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+@media(pointer:coarse){#kbm button{padding:11px 12px}}
+@media(prefers-reduced-motion:reduce){#kbm,.toast .tn.pop{animation:none}}
+
+/* linhas da fila: checkbox | caminho | tag | kebab | remover */
+.item{grid-template-columns:28px 1fr auto 26px 28px}
+@media(max-width:520px){.item{grid-template-columns:24px 1fr auto 26px 24px}}
+
+/* ===== breadcrumb interativo (topo de cada aba) ===== */
+@media(min-width:821px){.topbar{display:flex}.topbar .hbg{display:none}}
+.bc{display:flex;align-items:center;gap:1px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:12.5px}
+.bc::-webkit-scrollbar{display:none}
+.bc .bs{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+.bc .bs:hover,.bc .bs[aria-expanded=true]{background:var(--fill);color:var(--fg)}
+.bc .bs[aria-current=page]{color:var(--fg);font-weight:600}
+.bc .bs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bc .bs .bcd{width:10px;height:10px;opacity:.5}
+.bc .bs.home{padding:6px 7px}
+.bc .sp{flex:none;display:grid;place-items:center;color:var(--mut);opacity:.4}
+.bc .sp svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* no editor o breadcrumb fica dentro da barra do editor */
+.ide .top .bc{flex:none;max-width:62%;font-size:12px}
+.ide.stu .top .bc .bs{color:var(--vtx2);padding:4px 6px}
+.ide.stu .top .bc .bs:hover,.ide.stu .top .bc .bs[aria-expanded=true]{background:var(--vhv);color:var(--vtx)}
+.ide.stu .top .bc .bs[aria-current=page]{color:var(--vtx)}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -1127,7 +1178,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
   </div><div class="pane" data-n="Fluxo"><div class="sec">Fluxo</div>
   <div class="group"><ol class="steps"><li>Conecte e escolha repositório e branch</li><li>Escolha a pasta de destino</li><li>Adicione arquivos, pasta, zip ou código do Editor</li><li>Confira NOVO ou SUBSTITUI e envie</li></ol></div>
   </div><div class="pane" data-n="Problemas"><div class="sec">Problemas</div>
-  <div class="group"><ol class="steps"><li>Erro 401 ou 403: token sem permissão no repositório</li><li>Erro 409: repositório vazio, crie um commit inicial</li><li>Qualquer erro de código aparece numa faixa vermelha no topo</li></ol></div></div>
+  <div class="group"><ol class="steps"><li>Erro 401 ou 403: token sem permissão no repositório</li><li>Erro 409: repositório vazio, crie um commit inicial</li><li>Qualquer erro aparece como um aviso (toast) no canto da tela, com botão para copiar</li></ol></div></div>
 </section>
 </main>
 
@@ -1140,17 +1191,24 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 'use strict';
 const LGR=window.PDLog||(()=>{const n=()=>n;const o={stage:n,file:n,retry:n,end:n,fail:n,abort:n};return{begin:()=>o,add:n,net:n,mount:n,show:n,guard:async()=>[],host:{},badge:n}})();
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-function showErr(m){LGR.add('err','janela',m);const b=$('#err');b.style.display='block';b.textContent=m}
+let _se='',_st=0;
+function showErr(m){LGR.add('err','janela',m);const n=Date.now();if(m===_se&&n-_st<2500)return;_se=m;_st=n;
+ try{toast(m,1,{label:'Copiar',dd:1,fn:()=>copyText(m).then(ok=>toast(ok?'Erro copiado':'Não foi possível copiar',!ok))},1)}
+ catch(_){const b=$('#err');b.style.display='block';b.textContent=m;setTimeout(()=>{b.style.display='none'},6000)}}
 window.addEventListener('error',e=>showErr('Erro: '+e.message+' (linha '+e.lineno+')'));
 window.addEventListener('unhandledrejection',e=>showErr('Erro: '+(e.reason&&e.reason.message||e.reason)));
+let CRUMB_ON=false;
 const S={files:[],paths:new Set(),tree:[],id:0,busy:false,sel:new Set(),sort:'path',cfg:JSON.parse(localStorage.pd_cfg||'{}'),hist:JSON.parse(localStorage.pd_hist||'[]')};
 const cfg=(k,d)=>S.cfg[k]??d,setCfg=(k,v)=>{S.cfg[k]=v;localStorage.pd_cfg=JSON.stringify(S.cfg)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
 const clean=p=>String(p).replace(/\\/g,'/').replace(/^\/+|\/+$/g,'').replace(/\/{2,}/g,'/');
 const buzz=ms=>{if(cfg('haptic',true)&&navigator.vibrate)try{navigator.vibrate(ms||8)}catch(e){}};
-function toast(m,err,act){
- if(err)LGR.add('err','aviso',m);
+function toast(m,err,act,quiet){
+ if(err&&!quiet)LGR.add('err','aviso',m);
+ const box=$('#toasts'),live=[...box.children].filter(x=>x._alive&&x._alive()),dup=(!act||act.dd)&&live.find(x=>x._m===m&&x._e===!!err);
+ if(dup){dup._bump();return}
+ live.slice(0,Math.max(0,live.length-3)).forEach(x=>x._kill(0,-16));
  const t=document.createElement('div');t.className='toast'+(err?' err':'')+(act?' act':'');
  t.innerHTML='<i class="ti"></i>';const s=document.createElement('span');s.style.flex='1';s.style.minWidth='0';s.textContent=m;t.append(s);let ms=4200;
  const p=document.createElement('u');p.className='tp';
@@ -1159,7 +1217,10 @@ function toast(m,err,act){
  const arm=()=>{clearTimeout(timer);t0=Date.now();timer=setTimeout(()=>kill(40,0),left)};
  const pause=()=>{clearTimeout(timer);left-=Date.now()-t0;p.style.animationPlayState='paused'};
  const resume=()=>{p.style.animationPlayState='running';arm()};
+ t._m=m;t._e=!!err;t._alive=()=>!gone;t._kill=kill;
+ let cnt=1,nb=null;t._bump=()=>{cnt++;if(!nb){nb=document.createElement('em');nb.className='tn';s.after(nb)}nb.textContent='×'+cnt;nb.classList.remove('pop');void nb.offsetWidth;nb.classList.add('pop');left=ms;p.style.animation='none';void p.offsetWidth;p.style.animation='';p.style.animationDuration=ms+'ms';p.style.animationPlayState='running';buzz(err?[20,40,20]:6);arm()};
  if(act){const b=document.createElement('button');b.type='button';b.className='tact';b.textContent=act.label;b.onclick=()=>{kill(40,0);act.fn()};t.append(b);ms=act.ms||9000}
+ const cx=document.createElement('button');cx.type='button';cx.className='tx';cx.setAttribute('aria-label','Fechar');cx.onclick=()=>{buzz(6);kill(40,0)};t.append(cx);
  left=ms;p.style.animationDuration=ms+'ms';t.append(p);
  t.addEventListener('pointerdown',e=>{if(gone||e.target.closest('button'))return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;x=y=vx=vy=0;lt=performance.now();try{t.setPointerCapture(pid)}catch(_){}t.style.animation='none';t.style.transition='none';t.style.cursor='grabbing';pause()});
  t.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const nx=e.clientX-sx,ny=e.clientY-sy,n=performance.now(),dt=Math.max(n-lt,1);vx=(nx-x)/dt;vy=(ny-y)/dt;x=nx;y=ny;lt=n;t.style.transform='translate('+x+'px,'+y+'px)';t.style.opacity=Math.max(.2,1-Math.hypot(x,y)/240)});
@@ -1170,6 +1231,89 @@ function toast(m,err,act){
  $('#toasts').append(t);buzz(err?[20,40,20]:10);arm()}
 const log=(m,b)=>{LGR.add(/^ERRO|falha|Falha/.test(m)?'err':'info','terminal',m);const t=$('#term'),d=document.createElement(b?'b':'span');d.textContent=m;t.append(d);if(t.childNodes.length>1500)for(let k=0;k<300;k++)t.firstChild.remove();t.scrollTop=1e9};
 function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.start();o.stop(a.currentTime+.5)}catch(e){}}
+
+/* ---------- kebab (⋮): menu flutuante usado nas listas e no breadcrumb ---------- */
+const IC={edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',trash:'<path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M6 6l1 14a1 1 0 001 1h8a1 1 0 001-1l1-14M10 11v6M14 11v6"/>',copy:'<path d="M9 9h10a1 1 0 011 1v10a1 1 0 01-1 1H9a1 1 0 01-1-1V10a1 1 0 011-1zM5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',code:'<path d="M8 8l-4 4 4 4m8-8l4 4-4 4M14 5l-4 14"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',branch:'<path d="M6 3v12M6 3a3 3 0 110 0zM6 21a3 3 0 110-6 3 3 0 010 6zM18 9a3 3 0 110-6 3 3 0 010 6zM6 9c0 6 6 6 12 6M18 9v3"/>',restore:'<path d="M12 7v5l3 2M21 12a9 9 0 11-3-6.7M21 4v4h-4"/>',refresh:'<path d="M21 12a9 9 0 11-3-6.7M21 4v4h-4"/>',sq:'<path d="M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM8.5 12.5l2.5 2.5 4.5-5"/>',user:'<path d="M20 21a8 8 0 10-16 0M12 12a4 4 0 100-8 4 4 0 000 8z"/>',close:'<path d="M12 21a9 9 0 100-18 9 9 0 000 18zM9 9l6 6M15 9l-6 6"/>'};
+const KB=(()=>{let m=null,src=null,offs=[];
+ const DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>',
+  CK='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ const btn=(type,label)=>`<button type="button" class="ib kb" data-kb="${type}" aria-haspopup="menu" aria-expanded="false" aria-label="${label||'Mais ações'}" title="${label||'Mais ações'}">${DOTS}</button>`;
+ function close(){if(!m)return;const mm=m,s=src;m=null;src=null;offs.forEach(f=>f());offs=[];mm.remove();if(s)s.setAttribute('aria-expanded','false')}
+ function open(b,items,o){o=o||{};close();src=b;b.setAttribute('aria-expanded','true');
+  m=document.createElement('div');m.id='kbm';m.setAttribute('role','menu');
+  m.innerHTML=items.map((x,i)=>x.sep?'<hr role="separator">':`<button type="button" role="menuitem" data-i="${i}" class="${x.dg?'dg':''}${x.on?' on':''}"${x.off?' disabled':''}${x.on?' aria-current="true"':''}>${x.i?`<svg viewBox="0 0 24 24" aria-hidden="true">${x.i}</svg>`:''}<span class="lb">${esc(x.l)}</span>${x.on?CK:''}</button>`).join('');
+  document.body.append(m);
+  const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,vw=innerWidth,vh=innerHeight,g=6;
+  let x=o.left?r.left:r.right-w;x=Math.max(8,Math.min(x,vw-w-8));
+  let y=r.bottom+g,up=false;if(y+h>vh-8){if(r.top-g-h>=8){y=r.top-g-h;up=true}else y=Math.max(8,vh-h-8)}
+  m.style.left=x+'px';m.style.top=y+'px';m.style.setProperty('--ox',Math.max(0,Math.min(w,r.left+r.width/2-x))+'px');m.style.setProperty('--oy',up?'100%':'0');
+  const mm=m,down=e=>{if(m===mm&&!mm.contains(e.target)&&!(src&&src.contains(e.target)))close()},
+   key=e=>{if(m!==mm)return;
+    if(e.key==='Escape'){const s=src;close();if(s&&s.focus)s.focus();e.preventDefault();return}
+    if(e.key==='Tab'){close();return}
+    const bs=[...mm.querySelectorAll('button:not([disabled])')];if(!bs.length)return;const i=bs.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){bs[(i+1)%bs.length].focus();e.preventDefault()}
+    else if(e.key==='ArrowUp'){bs[(i<=0?bs.length:i)-1].focus();e.preventDefault()}
+    else if(e.key==='Home'){bs[0].focus();e.preventDefault()}
+    else if(e.key==='End'){bs[bs.length-1].focus();e.preventDefault()}},
+   t0=Date.now(),scr=e=>{if(m===mm&&Date.now()-t0>250&&!mm.contains(e.target))close()},rs=()=>close();
+  document.addEventListener('pointerdown',down,true);document.addEventListener('keydown',key,true);document.addEventListener('scroll',scr,true);addEventListener('resize',rs);
+  offs.push(()=>{document.removeEventListener('pointerdown',down,true);document.removeEventListener('keydown',key,true);document.removeEventListener('scroll',scr,true);removeEventListener('resize',rs)});
+  mm.addEventListener('click',e=>{const bt=e.target.closest('button[data-i]');if(!bt)return;const it=items[+bt.dataset.i];if(!it||it.off)return;close();buzz(6);if(it.fn)Promise.resolve().then(it.fn)});
+  if(o.kbd){const f=mm.querySelector('button:not([disabled])');if(f)f.focus()}}
+ return{btn,open,close,isOpen:b=>!!m&&src===b,defs:{}}})();
+/* o clique no ⋮ é tratado antes dos cliques da linha, então não dispara a ação da própria linha */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kb]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(KB.isOpen(b)){KB.close();return}
+ const d=KB.defs[b.dataset.kb],it=d&&d(b);if(it&&it.length){buzz(6);KB.open(b,it,{kbd:e.detail===0})}},true);
+
+const openUrl=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
+const cp=async(t,msg)=>{const ok=await copyText(t);toast(ok?msg:'Não foi possível copiar',!ok)};
+const encP=p=>String(p).split('/').map(encodeURIComponent).join('/');
+const ghu=(k,p)=>{const [o,r]=rv();return `https://github.com/${o}/${r}/${k}/${encP(P['p-branch'].v||'')}/${encP(p)}`};
+
+/* contas salvas */
+KB.defs.acc=b=>{const id=+b.closest('.acct').dataset.id,a=Acc.list().find(x=>x.id===id);if(!a)return;
+ return[{l:'Renomear',i:IC.edit,fn:()=>accAct('ren',id)},
+  ...(a.login?[{l:'Abrir perfil no GitHub',i:IC.ext,fn:()=>openUrl('https://github.com/'+encodeURIComponent(a.login))},{l:'Copiar @'+a.login,i:IC.user,fn:()=>cp('@'+a.login,'Usuário copiado')}]:[]),
+  {sep:1},{l:'Remover conta',i:IC.trash,dg:1,fn:()=>accAct('rm',id)}]};
+/* fila de arquivos (aba Publicar) */
+KB.defs.q=b=>{const it=b.closest('.item'),f=S.files.find(x=>x.id==it.dataset.id);if(!f)return;const p=full(f);
+ return[{l:'Ver diff',i:IC.eye,fn:()=>{const t=$('#t-enviar'),j=(t.ps||[]).findIndex(x=>x.dataset.n==='Diff');tab('enviar',j<0?undefined:j);
+   setTimeout(()=>{const d=$('#difflist .ditem[data-id="'+f.id+'"] .dtoggle');if(!d)return;d.scrollIntoView({block:'center',behavior:'smooth'});if(d.textContent==='ver diff')d.click()},80)}},
+  {l:'Abrir no editor',i:IC.code,fn:()=>{tab('editor');openFile(p)}},
+  {l:'Marcar só este',i:IC.sq,fn:()=>{S.files.forEach(x=>{x.sel=x===f});render()}},
+  {l:'Copiar caminho',i:IC.copy,fn:()=>cp(p,'Caminho copiado')},
+  {sep:1},{l:'Remover da fila',i:IC.trash,dg:1,fn:()=>{const x=$('#list .item[data-id="'+f.id+'"] .x');if(x)x.click()}}]};
+/* árvore do repositório */
+KB.defs.rt=b=>{const n=b.closest('.node'),p=n.dataset.p,dir=n.dataset.t==='tree',
+ gh={l:'Abrir no GitHub',i:IC.ext,fn:()=>openUrl(ghu(dir?'tree':'blob',p))},cpy={l:'Copiar caminho',i:IC.copy,fn:()=>cp(p,'Caminho copiado')},
+ del=()=>delPaths([p],()=>{S.sel.delete(p);renderRepo()});
+ return dir?[{l:'Usar como destino',i:IC.folder,fn:()=>{setPick('p-dest',p);pv();render();tab('enviar');toast('Destino: /'+p)}},gh,cpy,{sep:1},{l:'Excluir pasta',i:IC.trash,dg:1,fn:del}]
+  :[{l:S.sel.has(p)?'Desmarcar':'Marcar',i:IC.sq,fn:()=>{S.sel.has(p)?S.sel.delete(p):S.sel.add(p);renderRepo()}},{l:'Abrir no editor',i:IC.code,fn:()=>{tab('editor');openFile(p)}},gh,cpy,{sep:1},{l:'Excluir arquivo',i:IC.trash,dg:1,fn:del}]};
+/* branches */
+KB.defs.br=b=>{const name=b.closest('.node').dataset.n,[o,r]=rv(),def=(repos.find(x=>x.full_name===o+'/'+r)||{}).default_branch;
+ return[{l:'Copiar nome',i:IC.copy,fn:()=>cp(name,'Branch copiada')},
+  {l:'Abrir no GitHub',i:IC.ext,fn:()=>openUrl(`https://github.com/${o}/${r}/tree/${encP(name)}`)},
+  {l:'Usar como origem do PR',i:IC.branch,fn:()=>{setPick('p-pr-head',name);toast('Origem do PR: '+name)}},
+  {l:'Usar como destino do PR',i:IC.branch,fn:()=>{setPick('p-pr-base',name);toast('Destino do PR: '+name)}},
+  ...(name!==def?[{sep:1},{l:'Apagar branch',i:IC.trash,dg:1,fn:()=>delBranch(name)}]:[])]};
+/* pull requests */
+KB.defs.pr=b=>{const n=b.closest('.node'),u=n.dataset.u;
+ return[{l:'Abrir no GitHub',i:IC.ext,fn:()=>openUrl(u)},{l:'Copiar link',i:IC.copy,fn:()=>cp(u,'Link copiado')},{l:'Copiar título',i:IC.copy,fn:()=>cp(n.dataset.t,'Título copiado')}]};
+/* issues */
+KB.defs.is=b=>{const n=b.closest('.node'),u=n.dataset.u,num=n.dataset.n;
+ return[{l:'Abrir no GitHub',i:IC.ext,fn:()=>openUrl(u)},{l:'Copiar link',i:IC.copy,fn:()=>cp(u,'Link copiado')},{l:'Copiar título',i:IC.copy,fn:()=>cp(n.dataset.t,'Título copiado')},{sep:1},{l:'Fechar issue',i:IC.close,dg:1,fn:()=>closeIssue(num)}]};
+/* commits */
+KB.defs.cm=b=>{const n=b.closest('.node'),sha=n.dataset.sha;
+ return[{l:'Abrir no GitHub',i:IC.ext,fn:()=>openUrl(n.dataset.u)},{l:'Copiar SHA',i:IC.copy,fn:()=>cp(sha,'SHA copiado')},{l:'Copiar mensagem',i:IC.copy,fn:()=>cp(n.dataset.m,'Mensagem copiada')},{sep:1},{l:'Restaurar para este commit',i:IC.restore,dg:1,fn:()=>restoreCommit(sha)}]};
+/* execuções do Actions */
+KB.defs.ru=b=>{const n=b.closest('.node'),u=n.dataset.u;
+ return[{l:'Abrir no GitHub',i:IC.ext,fn:()=>openUrl(u)},{l:'Copiar link',i:IC.copy,fn:()=>cp(u,'Link copiado')},...(n.dataset.f?[{sep:1},{l:'Reexecutar',i:IC.refresh,fn:()=>rerunRun(n.dataset.id)}]:[])]};
+/* histórico de envios */
+KB.defs.hi=b=>{const i=+b.closest('.node').dataset.i,h=S.hist[i];if(!h)return;
+ return[{l:'Abrir commit no GitHub',i:IC.ext,fn:()=>openUrl(h.url)},{l:'Copiar SHA',i:IC.copy,fn:()=>cp(h.sha,'SHA copiado')},{l:'Copiar mensagem',i:IC.copy,fn:()=>cp(h.msg,'Mensagem copiada')},
+  {sep:1},{l:'Remover do histórico',i:IC.trash,dg:1,fn:()=>{S.hist.splice(i,1);localStorage.pd_hist=JSON.stringify(S.hist);renderHist()}}]};
 
 /* ---------- API do GitHub ---------- */
 const GH={token:'',
@@ -1261,11 +1405,11 @@ const TABS=Object.keys(NAMES);
 function syncRail(n){
  $$('#nav .grp').forEach(g=>{const k=g.dataset.g,t=$('#t-'+k),on=k===n;g.classList.toggle('open',on);$('.mn',g).classList.toggle('on',on);$$('.sb',g).forEach((x,i)=>x.classList.toggle('on',on&&i===t.cur))})}
 function tab(n,i){
- const t=$('#t-'+n);$$('.tab').forEach(x=>x.classList.toggle('on',x===t));
+ KB.close();const t=$('#t-'+n);$$('.tab').forEach(x=>x.classList.toggle('on',x===t));
  if(i!=null&&t.go)t.go(i);
  syncRail(n);
  if(n==='commits')loadCommits();if(n==='branches'){loadBranchList();loadPRs()}if(n==='issues')loadIssues();if(n==='deploy'){loadPages();loadRuns()}if(n==='metricas')loadMetrics();if(n==='logger')LGR.show();
- document.body.classList.toggle('ed-on',n==='editor');if(n==='editor'){exTree();status();requestAnimationFrame(moveInd)}window.scrollTo({top:0,behavior:n==='editor'?'auto':'smooth'});fitVV();closeRail()}
+ document.body.classList.toggle('ed-on',n==='editor');if(n==='editor'){exTree();status();requestAnimationFrame(moveInd)}window.scrollTo({top:0,behavior:n==='editor'?'auto':'smooth'});fitVV();closeRail();renderCrumb(n)}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
@@ -1283,7 +1427,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-rail]')){buzz(8
   let st=null,raf=0,tmr=0;
   const clamp=v=>Math.max(0,Math.min(1,v));
   const hscroll=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+2){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
-  const blocked=el=>!el.closest||!!el.closest('input,textarea,select,[contenteditable],#sc,#toasts')||!$('#md').hidden||hscroll(el);
+  const blocked=el=>!el.closest||!!el.closest('input,textarea,select,[contenteditable],#sc,#toasts,#kbm')||!$('#md').hidden||hscroll(el);
   function paint(){
     raf=0;if(!st)return;
     const p=st.p,W=st.W;
@@ -1448,7 +1592,7 @@ function renderAccounts(){const b=$('#acc-list'),n=$('#acc-db');if(!b)return;
  if(!DBX.ready){b.innerHTML='<div class="acc-empty">Abrindo o banco de dados...</div>';n.textContent='';return}
  const L=Acc.list();
  b.innerHTML=L.length?L.map((a,i)=>{const on=!!Acc.cur&&a.fp===Acc.cur,ini=esc((a.label||a.login||'?').trim().charAt(0));
-  return `<div class="acct${on?' on':''}" data-id="${a.id}"><div class="av"><span>${ini}</span>${a.avatar?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(a.avatar)}${a.avatar.includes('?')?'&amp;':'?'}s=84" onerror="this.remove()">`:''}</div><div class="am"><b>${esc(a.label||'conta')}</b><small>${a.login?'@'+esc(a.login)+' · ':''}${ago2(a.last)}${a.uses>1?' · '+a.uses+' usos':''}</small></div><div class="aa">${on?'<span class="tag rep">Conectada</span>':'<button type="button" class="btn sm" data-a="use">Usar</button>'}<button type="button" class="ib" data-a="ren" title="Renomear" aria-label="Renomear"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button type="button" class="ib dg" data-a="rm" title="Remover" aria-label="Remover"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M6 6l1 14a1 1 0 001 1h8a1 1 0 001-1l1-14M10 11v6M14 11v6"/></svg></button></div></div>`}).join(''):'<div class="acc-empty">Nenhuma conta salva ainda<small>Cole um token acima e toque em Salvar conta</small></div>';
+  return `<div class="acct${on?' on':''}" data-id="${a.id}"><div class="av"><span>${ini}</span>${a.avatar?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(a.avatar)}${a.avatar.includes('?')?'&amp;':'?'}s=84" onerror="this.remove()">`:''}</div><div class="am"><b>${esc(a.label||'conta')}</b><small>${a.login?'@'+esc(a.login)+' · ':''}${ago2(a.last)}${a.uses>1?' · '+a.uses+' usos':''}</small></div><div class="aa">${on?'<span class="tag rep">Conectada</span>':'<button type="button" class="btn sm" data-a="use">Usar</button>'}${KB.btn('acc')}</div></div>`}).join(''):'<div class="acc-empty">Nenhuma conta salva ainda<small>Cole um token acima e toque em Salvar conta</small></div>';
  const sql=DBX.mode==='sql';n.className='acc-db'+(sql?'':' ls');
  n.textContent=(sql?'Banco SQLite local':'Modo simples (o SQLite não carregou)')+' · '+L.length+' conta(s) · '+(CR.ok()?'tokens criptografados (AES-GCM)':'sem criptografia neste contexto')}
 /* token: mostrar/ocultar e copiar */
@@ -1466,11 +1610,12 @@ $('#b-acc-save').onclick=async()=>{const tk=tkEl.value.trim();if(!tk)return toas
   await DBX.persist();renderAccounts();toast(res.existed?'Conta atualizada: '+label:'Conta salva: '+label)}
  catch(e){toast('Não salvou: '+(e.message||e),1)}
  btn.disabled=false};
-$('#acc-list').onclick=async e=>{const b=e.target.closest('button[data-a]'),el=e.target.closest('.acct');if(!b||!el)return;const id=+el.dataset.id,a=Acc.list().find(x=>x.id===id);if(!a)return;buzz(6);
- if(b.dataset.a==='use'){b.disabled=true;const tk=await Acc.token(id);if(!tk){b.disabled=false;return toast('Não consegui ler o token salvo. Remova a conta e salve de novo.',1)}
+async function accAct(k,id,b){const a=Acc.list().find(x=>x.id===id);if(!a)return;buzz(6);
+ if(k==='use'){b.disabled=true;const tk=await Acc.token(id);if(!tk){b.disabled=false;return toast('Não consegui ler o token salvo. Remova a conta e salve de novo.',1)}
   tkEl.value=tk;$('#acc-label').value=a.label;tkShow(false);await connect();renderAccounts()}
- else if(b.dataset.a==='ren'){const n=await dlg({title:'Renomear conta',input:{value:a.label,placeholder:'apelido'},ok:'Salvar'});if(n==null)return;const v=String(n).trim();if(!v)return toast('O nome não pode ficar vazio',1);DBX.b.set(id,{label:v});DBX.persist();renderAccounts();toast('Conta renomeada')}
- else if(b.dataset.a==='rm'){if(!await dlg({title:'Remover conta?',text:`${a.label}${a.login?' (@'+a.login+')':''}\nO token salvo será apagado deste aparelho.`,ok:'Remover',danger:true}))return;DBX.b.del(id);DBX.persist();renderAccounts();toast('Conta removida')}};
+ else if(k==='ren'){const n=await dlg({title:'Renomear conta',input:{value:a.label,placeholder:'apelido'},ok:'Salvar'});if(n==null)return;const v=String(n).trim();if(!v)return toast('O nome não pode ficar vazio',1);DBX.b.set(id,{label:v});DBX.persist();renderAccounts();toast('Conta renomeada')}
+ else if(k==='rm'){if(!await dlg({title:'Remover conta?',text:`${a.label}${a.login?' (@'+a.login+')':''}\nO token salvo será apagado deste aparelho.`,ok:'Remover',danger:true}))return;DBX.b.del(id);DBX.persist();renderAccounts();toast('Conta removida')}}
+$('#acc-list').onclick=e=>{const b=e.target.closest('button[data-a]'),el=e.target.closest('.acct');if(!b||!el)return;accAct(b.dataset.a,+el.dataset.id,b)};
 async function loadBranches(){
  const [o,r]=rv();if(!r)return;const bs=await GH.req(`/repos/${o}/${r}/branches?per_page=100`);branches=bs.map(b=>b.name);
  const def=(repos.find(x=>x.full_name===o+'/'+r)||{}).default_branch;setPick('p-branch',branches.includes(def)?def:branches[0]);await loadTree()}
@@ -1485,17 +1630,17 @@ async function loadTree(){
 pick('p-pr-head','De (head)',()=>branches.map(b=>({v:b,l:b})));pick('p-pr-base','Para (base)',()=>branches.map(b=>({v:b,l:b})));
 async function loadBranchList(){const [o,r]=rv();if(!GH.token||!r)return;
  try{const bs=await GH.req(`/repos/${o}/${r}/branches?per_page=100`),def=(repos.find(x=>x.full_name===o+'/'+r)||{}).default_branch;
-  $('#br-list').innerHTML=bs.length?bs.map(b=>`<div class="node" data-n="${esc(b.name)}"><span>⎇ ${esc(b.name)}${b.name===def?' (padrão)':''}${b.name===P['p-branch'].v?' · atual':''}</span><span style="display:flex;gap:10px"><button type="button" class="btn gray sm" data-use style="padding:5px 10px">Usar</button>${b.name!==def?'<button type="button" class="btn red sm" data-del style="padding:5px 10px">Apagar</button>':''}</span></div>`).join(''):'<div class="empty">Sem branches</div>'}
+  $('#br-list').innerHTML=bs.length?bs.map(b=>`<div class="node" data-n="${esc(b.name)}"><span>⎇ ${esc(b.name)}${b.name===def?' (padrão)':''}${b.name===P['p-branch'].v?' · atual':''}</span><span style="display:flex;gap:10px;align-items:center"><button type="button" class="btn gray sm" data-use style="padding:5px 10px">Usar</button>${KB.btn('br')}</span></div>`).join(''):'<div class="empty">Sem branches</div>'}
  catch(e){toast(e.message,1)}}
 $('#b-br-new').onclick=async()=>{const name=$('#br-name').value.trim();if(!name)return toast('Informe um nome',1);const [o,r]=rv();if(!r)return toast('Escolha um repositório',1);
  try{await GH.createBranch(o,r,name,P['p-branch'].v);toast('Branch criada: '+name);$('#br-name').value='';await loadBranches();await loadBranchList()}catch(e){toast(e.message,1)}};
-$('#br-list').onclick=async e=>{const node=e.target.closest('.node');if(!node)return;const name=node.dataset.n,[o,r]=rv();
- if(e.target.closest('[data-use]')){setPick('p-branch',name);await loadTree();toast('Branch ativa: '+name)}
- else if(e.target.closest('[data-del]')){if(!await dlg({title:'Apagar branch "'+name+'"?',text:'Isso não pode ser desfeito pelo app.',ok:'Apagar',danger:true}))return;
-  try{await GH.deleteBranch(o,r,name);toast('Branch apagada');await loadBranchList()}catch(e){toast(e.message,1)}}};
+$('#br-list').onclick=async e=>{const node=e.target.closest('.node');if(!node)return;const name=node.dataset.n;
+ if(e.target.closest('[data-use]')){setPick('p-branch',name);await loadTree();toast('Branch ativa: '+name)}};
+async function delBranch(name){const [o,r]=rv();if(!await dlg({title:'Apagar branch "'+name+'"?',text:'Isso não pode ser desfeito pelo app.',ok:'Apagar',danger:true}))return;
+  try{await GH.deleteBranch(o,r,name);toast('Branch apagada');await loadBranchList()}catch(e){toast(e.message,1)}}
 async function loadPRs(){const [o,r]=rv();if(!GH.token||!r)return;
  try{const prs=await GH.prs(o,r,'open');
-  $('#pr-list').innerHTML=prs.length?prs.map(p=>`<div class="node" data-n="${p.number}"><span>#${p.number} ${esc(p.title)}<br><small style="color:var(--mut)">${esc(p.head.ref)} → ${esc(p.base.ref)}</small></span><span style="display:flex;gap:10px;align-items:center"><a href="${p.html_url}" target="_blank" rel="noopener" style="color:var(--teal)">abrir</a><button type="button" class="btn gray sm" data-merge style="padding:6px 12px">Merge</button></span></div>`).join(''):'<div class="empty">Nenhum PR aberto</div>'}
+  $('#pr-list').innerHTML=prs.length?prs.map(p=>`<div class="node" data-n="${p.number}" data-u="${esc(p.html_url)}" data-t="${esc(p.title)}"><span>#${p.number} ${esc(p.title)}<br><small style="color:var(--mut)">${esc(p.head.ref)} → ${esc(p.base.ref)}</small></span><span style="display:flex;gap:10px;align-items:center"><button type="button" class="btn gray sm" data-merge style="padding:6px 12px">Merge</button>${KB.btn('pr')}</span></div>`).join(''):'<div class="empty">Nenhum PR aberto</div>'}
  catch(e){toast(e.message,1)}}
 $('#b-pr-new').onclick=async()=>{const [o,r]=rv(),head=P['p-pr-head'].v,base=P['p-pr-base'].v,title=$('#pr-title').value.trim();
  if(!r)return toast('Escolha um repositório',1);if(!head||!base)return toast('Escolha head e base',1);if(head===base)return toast('Head e base não podem ser iguais',1);
@@ -1506,10 +1651,10 @@ $('#pr-list').onclick=async e=>{const b=e.target.closest('[data-merge]');if(!b)r
 /* ---------- issues ---------- */
 async function loadIssues(){const [o,r]=rv();if(!GH.token||!r)return;
  try{const is=await GH.issues(o,r,'open');
-  $('#is-list').innerHTML=is.length?is.map(x=>`<div class="node" data-n="${x.number}"><span>#${x.number} ${esc(x.title)}</span><span style="display:flex;gap:10px;align-items:center"><a href="${x.html_url}" target="_blank" rel="noopener" style="color:var(--teal)">abrir</a><button type="button" class="btn red sm" data-close style="padding:6px 12px">Fechar</button></span></div>`).join(''):'<div class="empty">Nenhuma issue aberta</div>'}
+  $('#is-list').innerHTML=is.length?is.map(x=>`<div class="node" data-n="${x.number}" data-u="${esc(x.html_url)}" data-t="${esc(x.title)}"><span>#${x.number} ${esc(x.title)}</span><span style="display:flex;gap:10px;align-items:center">${KB.btn('is')}</span></div>`).join(''):'<div class="empty">Nenhuma issue aberta</div>'}
  catch(e){toast(e.message,1)}}
-$('#is-list').onclick=async e=>{const b=e.target.closest('[data-close]');if(!b)return;const node=b.closest('.node'),n=node.dataset.n,[o,r]=rv();
- try{await GH.setIssueState(o,r,n,'closed');toast('Issue #'+n+' fechada');await loadIssues()}catch(e){toast(e.message,1)}};
+async function closeIssue(n){const [o,r]=rv();
+ try{await GH.setIssueState(o,r,n,'closed');toast('Issue #'+n+' fechada');await loadIssues()}catch(e){toast(e.message,1)}}
 $('#b-is-new').onclick=async()=>{const [o,r]=rv(),title=$('#is-title').value.trim();if(!r)return toast('Escolha um repositório',1);if(!title)return toast('Informe um título',1);
  try{const is=await GH.createIssue(o,r,title,$('#is-body').value.trim());toast('Issue criada: #'+is.number);$('#is-title').value='';$('#is-body').value='';await loadIssues()}catch(e){toast(e.message,1)}};
 /* ---------- pages e actions ---------- */
@@ -1523,11 +1668,11 @@ async function loadRuns(){const [o,r]=rv(),box=$('#ac-list');if(!box)return;if(!
  try{const d=await GH.runs(o,r),rs=d.workflow_runs||[];
   box.innerHTML=rs.length?rs.map(x=>{const ok=x.conclusion==='success',fail=x.conclusion==='failure',run=x.status==='in_progress'||x.status==='queued';
    const dot=run?'mid':ok?'ok':fail?'bad':'mid';
-   return `<div class="node" data-id="${x.id}"><span><span class="badge-dot ${dot}"></span>${esc(x.name||x.display_title||'workflow')}<br><small style="color:var(--mut)">${esc(x.head_branch)} · ${x.status}${x.conclusion?' · '+x.conclusion:''}</small></span><span style="display:flex;gap:10px;align-items:center"><a href="${x.html_url}" target="_blank" rel="noopener" style="color:var(--teal)">abrir</a>${fail?'<button type="button" class="btn gray sm" data-rerun style="padding:6px 12px">Reexecutar</button>':''}</span></div>`}).join(''):'<div class="empty">Nenhuma execução encontrada</div>'}
- catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+   return `<div class="node" data-id="${x.id}" data-u="${esc(x.html_url)}" data-f="${fail?1:''}"><span><span class="badge-dot ${dot}"></span>${esc(x.name||x.display_title||'workflow')}<br><small style="color:var(--mut)">${esc(x.head_branch)} · ${x.status}${x.conclusion?' · '+x.conclusion:''}</small></span><span style="display:flex;gap:10px;align-items:center">${KB.btn('ru')}</span></div>`}).join(''):'<div class="empty">Nenhuma execução encontrada</div>'}
+ catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>';toast(e.message,1)}}
 $('#b-ac-reload').onclick=loadRuns;
-$('#ac-list').onclick=async e=>{const b=e.target.closest('[data-rerun]');if(!b)return;const id=b.closest('.node').dataset.id,[o,r]=rv();
- try{await GH.rerun(o,r,id);toast('Reexecutando...');setTimeout(loadRuns,1500)}catch(e){toast(e.message,1)}};
+async function rerunRun(id){const [o,r]=rv();
+ try{await GH.rerun(o,r,id);toast('Reexecutando...');setTimeout(loadRuns,1500)}catch(e){toast(e.message,1)}}
 const base=()=>clean([P['p-dest'].v,$('#sub').value].filter(Boolean).join('/'));
 const full=f=>f.abs?clean(f.rel):clean((base()?base()+'/':'')+f.rel);
 function pv(){$('#pv').textContent=(P['p-repo'].v||'-')+'  ·  destino: /'+base()+'  @  '+(P['p-branch'].v||'-')}
@@ -1628,7 +1773,7 @@ async function codeSearch(){const [o,r]=rv(),q=$('#codesearch').value.trim();if(
  const box=$('#codesearch-res');box.innerHTML='<div class="empty">Buscando...</div>';
  try{const res=await GH.searchCode(o,r,q);
   box.innerHTML=res.items&&res.items.length?res.items.map(it=>`<div class="node" data-p="${esc(it.path)}"><span>${esc(it.path)}</span><span></span></div>`).join(''):'<div class="empty">Nada encontrado</div>'}
- catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+ catch(e){box.innerHTML='<div class="empty">'+esc(e.message)+'</div>';toast(e.message,1)}}
 $('#b-codesearch').onclick=codeSearch;$('#codesearch').onkeydown=e=>{if(e.key==='Enter')codeSearch()};
 $('#codesearch-res').onclick=e=>{const n=e.target.closest('.node');if(!n)return;buzz(6);tab('editor');openFile(n.dataset.p)};
 
@@ -1671,7 +1816,7 @@ function renderNow(){
  const q=$('#filter').value.toLowerCase(),st=f=>S.paths.has(full(f))?'rep':'new';
  let l=S.files.filter(f=>!f.gone&&full(f).toLowerCase().includes(q));
  l.sort((a,b)=>S.sort==='size'?b.size-a.size:S.sort==='status'?st(a).localeCompare(st(b)):a.rel.localeCompare(b.rel));
- $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':'NOVO'}</span><button class="x"></button></div>`).join(''):`<div class="empty">${S.files.length?'Nada encontrado no filtro':'Fila vazia'}</div>`;
+ $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':'NOVO'}</span>${KB.btn('q')}<button class="x"></button></div>`).join(''):`<div class="empty">${S.files.length?'Nada encontrado no filtro':'Fila vazia'}</div>`;
  qbar(l);
  const sel=S.files.filter(f=>f.sel),rep=sel.filter(f=>st(f)==='rep').length;
  $('#s-files').textContent=sel.length;$('#s-size').textContent=fmt(sel.reduce((a,f)=>a+f.size,0));$('#s-new').textContent=sel.length-rep;$('#s-rep').textContent=rep;$('#s-commits').textContent=S.hist.length;exTree();status();renderDiff();
@@ -1728,7 +1873,7 @@ $('#b-go').onclick=()=>send();
 function renderRepo(){
  const q=$('#rfilter').value.toLowerCase(),l=S.tree.filter(x=>x.path.toLowerCase().includes(q)).slice(0,600);
  $('#rinfo').textContent=`${S.tree.filter(x=>x.type==='blob').length} arquivos, ${dirs.length} pastas - toque numa pasta para usar como destino, num arquivo para marcar`;
- $('#rtree').innerHTML=l.length?l.map(x=>`<div class="node ${x.type==='tree'?'dir':''} ${S.sel.has(x.path)?'sel':''}" data-p="${esc(x.path)}" data-t="${x.type}"><span>${x.type==='tree'?'[pasta] ':''}${esc(x.path)}</span><span>${x.size?fmt(x.size):''}</span></div>`).join(''):'<div class="empty">Nada para mostrar</div>'}
+ $('#rtree').innerHTML=l.length?l.map(x=>`<div class="node ${x.type==='tree'?'dir':''} ${S.sel.has(x.path)?'sel':''}" data-p="${esc(x.path)}" data-t="${x.type}"><span>${x.type==='tree'?'[pasta] ':''}${esc(x.path)}</span><span style="display:flex;align-items:center;gap:6px">${x.size?fmt(x.size):''}${KB.btn('rt')}</span></div>`).join(''):'<div class="empty">Nada para mostrar</div>'}
 $('#rfilter').oninput=renderRepo;
 $('#rtree').onclick=e=>{const n=e.target.closest('.node');if(!n)return;const p=n.dataset.p;buzz(6);
  if(n.dataset.t==='tree'){setPick('p-dest',p);pv();render();tab('enviar');toast('Destino: /'+p)}else{S.sel.has(p)?S.sel.delete(p):S.sel.add(p);n.classList.toggle('sel')}};
@@ -2265,7 +2410,7 @@ zoom(0);layout();
 /* ---------- subabas: o conteudo de cada aba principal vira subabas no menu lateral ---------- */
 $$('.tab').forEach(t=>{const ps=$$(':scope>.pane',t);t.cur=0;if(!ps.length)return;t.ps=ps;
  const cr=document.createElement('div');cr.className='crumb';ps[0].before(cr);
- t.go=i=>{t.cur=i;ps.forEach((p,j)=>p.classList.toggle('on',i===j));cr.textContent=ps[i].dataset.n};t.go(0)});
+ t.go=i=>{t.cur=i;ps.forEach((p,j)=>p.classList.toggle('on',i===j));cr.textContent=ps[i].dataset.n;renderCrumb(t.id.slice(2))};t.go(0)});
 const SECS=[['Código',['enviar','repo','editor']],['Versionamento',['branches','commits','issues','deploy']],['Painel',['metricas','historico','logger']],['App',['ajustes','ajuda']]];
 SECS.forEach(([lab,ks])=>{const h=document.createElement('div');h.className='nsec';h.textContent=lab;$('#nav').append(h);ks.forEach(k=>{const t=$('#t-'+k),g=document.createElement('div'),ps=t.ps||[];g.className='grp';g.dataset.g=k;
  g.innerHTML=`<button class="mn" data-tab="${k}"><svg viewBox="0 0 24 24"><path d="${ICONS[k]}"/></svg><span>${NAMES[k]}</span>${ps.length?'<i class="chev"></i>':''}</button>`+(ps.length?`<div class="subs"><div class="subi">${ps.map((p,i)=>`<button class="sb" data-i="${i}">${esc(p.dataset.n)}</button>`).join('')}</div></div>`:'');
@@ -2277,6 +2422,29 @@ $('#ind').remove?.();
 $$('.hbg svg').forEach(v=>v.innerHTML='<rect x="4" y="4" width="16" height="16" rx="3.5"/><path class="pd" d="M9.8 4v16"/><rect class="pn" x="6.6" y="6.6" width="3.2" height="10.8" rx="1.1" fill="currentColor" stroke="none"/>');
 $$('.tab').forEach(t=>{if(t.id==='t-editor')return;const h=$(':scope>.head',t),b=h&&$('.hbg',h);if(!h||!b)return;
  const bar=document.createElement('div');bar.className='topbar';bar.append(b);h.before(bar)});
+
+/* ---------- breadcrumb interativo no topo de cada aba ---------- */
+const SEC_OF={};SECS.forEach(([lab,ks])=>ks.forEach(k=>{SEC_OF[k]=[lab,ks]}));
+const BC_SEP='<span class="sp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>',BC_DN='<svg class="bcd" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',BC_HOME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
+function renderCrumb(n){if(!CRUMB_ON)return;const t=$('#t-'+n),sc=SEC_OF[n];if(!t||!sc)return;
+ const h=n==='editor'?$('.top',t):$(':scope>.topbar',t);if(!h)return;
+ let bc=$('.bc',h);
+ if(!bc){bc=document.createElement('nav');bc.className='bc';bc.setAttribute('aria-label','Você está em');
+  if(n==='editor'){const tg=$('#x-tg',h);if(tg)tg.after(bc);else h.prepend(bc)}else h.append(bc);
+  bc.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;buzz(6);
+   if(KB.isOpen(b)){KB.close();return}
+   const k=b.dataset.bc,cur=$('#t-'+n);
+   if(k==='home'){KB.close();tab('enviar',0)}
+   else if(k==='sec')KB.open(b,SECS.map(([lab,ks])=>({l:lab,on:lab===SEC_OF[n][0],fn:()=>tab(ks[0])})),{left:1,kbd:e.detail===0});
+   else if(k==='tab')KB.open(b,SEC_OF[n][1].map(kk=>({l:NAMES[kk],i:'<path d="'+ICONS[kk]+'"/>',on:kk===n,fn:()=>tab(kk)})),{left:1,kbd:e.detail===0});
+   else if(k==='pane')KB.open(b,cur.ps.map((p,j)=>({l:p.dataset.n,on:j===cur.cur,fn:()=>tab(n,j)})),{left:1,kbd:e.detail===0})})}
+ const ps=t.ps||[],hasPane=ps.length>1;
+ bc.innerHTML=`<button type="button" class="bs home" data-bc="home" title="Início" aria-label="Início">${BC_HOME}</button>${BC_SEP}`
+  +`<button type="button" class="bs" data-bc="sec" aria-haspopup="menu" aria-expanded="false">${esc(sc[0])}${BC_DN}</button>${BC_SEP}`
+  +`<button type="button" class="bs" data-bc="tab" aria-haspopup="menu" aria-expanded="false"${hasPane?'':' aria-current="page"'}>${esc(NAMES[n])}${BC_DN}</button>`
+  +(hasPane?`${BC_SEP}<button type="button" class="bs" data-bc="pane" aria-haspopup="menu" aria-expanded="false" aria-current="page">${esc(ps[t.cur].dataset.n)}${BC_DN}</button>`:'');
+ bc.scrollLeft=bc.scrollWidth}
+CRUMB_ON=true;TABS.forEach(k=>renderCrumb(k));
 
 /* ---------- metricas ---------- */
 const MET={},MK={'Resumo':'resumo','Atividade':'ativ','Linguagens':'lang','Meus envios':'env','Actions':'act'};
@@ -2319,18 +2487,19 @@ async function loadMetrics(force){const t=$('#t-metricas'),key=MK[t.ps[t.cur].da
  if(!force&&MET[ck]&&Date.now()-MET[ck].t<6e4){box.innerHTML=MET[ck].h;return}
  box.innerHTML=mempty('Carregando...');
  try{const h=key==='resumo'?await metResumo(o,r):key==='ativ'?await metAtiv(o,r,b):key==='lang'?await metLang(o,r):await metAct(o,r);MET[ck]={t:Date.now(),h};box.innerHTML=h}
- catch(e){box.innerHTML=mempty(esc(e.message))}}
+ catch(e){box.innerHTML=mempty(esc(e.message));toast(e.message,1)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-mref]')){buzz(6);loadMetrics(true)}});
 
 /* ---------- commits, desfazer e historico ---------- */
 async function loadCommits(){const [o,r]=rv(),b=P['p-branch'].v;if(!GH.token||!r)return;
  try{const cs=await GH.req(`/repos/${o}/${r}/commits?sha=${encodeURIComponent(b)}&per_page=30`);
-  $('#clist').innerHTML=cs.length?cs.map(c=>`<div class="node" data-sha="${c.sha}"><span>${c.sha.slice(0,7)}  ${esc(c.commit.message.split('\n')[0])}<br><small style="color:var(--mut)">${new Date(c.commit.author.date).toLocaleString('pt-BR')}</small></span><span style="display:flex;gap:10px;align-items:center;flex:none"><a href="${c.html_url}" target="_blank" rel="noopener" style="color:var(--teal)">abrir</a><button type="button" class="btn gray sm" data-restore style="padding:6px 12px">Restaurar</button></span></div>`).join(''):'<div class="empty">Sem commits</div>'}catch(e){toast(e.message,1)}}
+  $('#clist').innerHTML=cs.length?cs.map(c=>`<div class="node" data-sha="${c.sha}" data-u="${esc(c.html_url)}" data-m="${esc(c.commit.message.split('\n')[0])}"><span>${c.sha.slice(0,7)}  ${esc(c.commit.message.split('\n')[0])}<br><small style="color:var(--mut)">${new Date(c.commit.author.date).toLocaleString('pt-BR')}</small></span><span style="display:flex;gap:10px;align-items:center;flex:none">${KB.btn('cm')}</span></div>`).join(''):'<div class="empty">Sem commits</div>'}catch(e){toast(e.message,1)}}
 $('#b-creload').onclick=loadCommits;
-$('#clist').onclick=async e=>{const b=e.target.closest('[data-restore]');if(!b)return;const node=b.closest('.node'),sha=node.dataset.sha,[o,r]=rv(),br=P['p-branch'].v;
+async function restoreCommit(sha){const [o,r]=rv(),br=P['p-branch'].v;
  if(!await dlg({title:'Restaurar este commit?',text:`Cria um novo commit em ${o}/${r}@${br} com os arquivos exatamente como estavam em ${sha.slice(0,7)}. Nada é apagado do histórico.`,ok:'Restaurar',danger:true}))return;
- try{const c=await GH.resetTo(o,r,br,sha,'restaurar para '+sha.slice(0,7)+' via pushdeck');toast('Restaurado em '+c.sha.slice(0,7));await loadTree();await loadCommits()}catch(e){toast(e.message,1)}};
-function renderHist(){$('#hlist').innerHTML=S.hist.length?S.hist.map(h=>`<a class="node" target="_blank" rel="noopener" href="${h.url}"><span>${h.sha.slice(0,7)}  ${esc(h.msg)}  (${h.n})</span><span>${new Date(h.t).toLocaleDateString('pt-BR')}</span></a>`).join(''):'<div class="empty">Nenhum envio ainda</div>';$('#s-commits').textContent=S.hist.length}
+ try{const c=await GH.resetTo(o,r,br,sha,'restaurar para '+sha.slice(0,7)+' via pushdeck');toast('Restaurado em '+c.sha.slice(0,7));await loadTree();await loadCommits()}catch(e){toast(e.message,1)}}
+function renderHist(){$('#hlist').innerHTML=S.hist.length?S.hist.map((h,i)=>`<div class="node" data-i="${i}" data-u="${esc(h.url||'')}"><span>${h.sha.slice(0,7)}  ${esc(h.msg)}  (${h.n})</span><span style="display:flex;align-items:center;gap:6px">${new Date(h.t).toLocaleDateString('pt-BR')}${KB.btn('hi')}</span></div>`).join(''):'<div class="empty">Nenhum envio ainda</div>';$('#s-commits').textContent=S.hist.length}
+$('#hlist').addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&n.dataset.u)openUrl(n.dataset.u)});
 $('#b-hclear').onclick=()=>{S.hist=[];localStorage.pd_hist='[]';renderHist()};
 
 /* ---------- ajustes ---------- */
