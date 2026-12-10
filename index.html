@@ -929,12 +929,11 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 #term:empty:before{content:"Nenhuma atividade ainda";display:block;padding-top:8px;color:var(--mut)}
 .tmg{display:flex;justify-content:center;padding:7px 0;border-top:1px solid var(--line);touch-action:none;cursor:ns-resize}
 .tmg i{width:36px;height:4px;border-radius:2px;background:var(--mut);opacity:.5}
-/* texto do terminal */
-#term{font:13.5px/1.55 'Ubuntu Mono',ui-monospace,Menlo,monospace;color:#3dff7a;text-shadow:0 1px 2px #000;background-color:#050805}
-#term>span,#term>b{display:block;padding-left:2ch;text-indent:-2ch}
+/* texto do terminal: fonte de terminal, sem cores */
+#term{font:13.5px/1.55 'Ubuntu Mono',ui-monospace,Menlo,monospace}
+#term>span,#term>b{display:block;padding-left:2ch;text-indent:-2ch;color:var(--fg)}
 #term>*:before{content:"> ";opacity:.6}#term>b:before{content:"$ "}
-#term>b{color:#3dff7a}#term>.ok{color:#5ee7ff}#term>.le{color:#ff5f56}
-#term:empty:before{content:"$ aguardando envio";color:#3dff7a;opacity:.6}
+#term:empty:before{content:"$ aguardando envio"}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
@@ -1169,7 +1168,7 @@ function toast(m,err,act){
   else{t.style.transition='transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s';t.style.transform='';t.style.opacity='';x=y=0;resume()}};
  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
  $('#toasts').append(t);buzz(err?[20,40,20]:10);arm()}
-const log=(m,b)=>{LGR.add(/^ERRO|falha|Falha/.test(m)?'err':'info','terminal',m);const t=$('#term'),d=document.createElement(b?'b':'span');d.textContent=m;d.className=/^ERRO|falha|cancelado|interrompido|sem conexão/i.test(m)?'le':/criado/.test(m)?'ok':'';t.append(d);if(t.childNodes.length>1500)for(let k=0;k<300;k++)t.firstChild.remove();t.scrollTop=1e9};
+const log=(m,b)=>{LGR.add(/^ERRO|falha|Falha/.test(m)?'err':'info','terminal',m);const t=$('#term'),d=document.createElement(b?'b':'span');d.textContent=m;t.append(d);if(t.childNodes.length>1500)for(let k=0;k<300;k++)t.firstChild.remove();t.scrollTop=1e9};
 function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.start();o.stop(a.currentTime+.5)}catch(e){}}
 
 /* ---------- API do GitHub ---------- */
@@ -1933,7 +1932,7 @@ $$('[data-pop]').forEach(b=>b.onclick=()=>{buzz(6);pop(b.dataset.pop)});
 ide.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,[data-pop],.dd'))closePop()});
 /* wallpaper */
 const WPS={a:'linear-gradient(135deg,#1b1464,#7b2ff7 55%,#f107a3)',b:'linear-gradient(160deg,#0f2027,#2c5364 60%,#4ca1af)',c:'linear-gradient(135deg,#42275a,#734b6d 50%,#ee9ca7)',d:'linear-gradient(150deg,#141e30,#243b55 50%,#0f9b8e)'};
-const idb=(m,v)=>new Promise(r=>{try{const q=indexedDB.open('pd',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>r();q.onsuccess=()=>{const s=q.result.transaction('k',m==='get'?'readonly':'readwrite').objectStore('k'),x=m==='get'?s.get('wp'):s.put(v,'wp');x.onsuccess=()=>r(x.result);x.onerror=()=>r()}}catch(e){r()}});
+const idb=(m,v,k='wp')=>new Promise(r=>{try{const q=indexedDB.open('pd',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>r();q.onsuccess=()=>{const s=q.result.transaction('k',m==='get'?'readonly':'readwrite').objectStore('k'),x=m==='get'?s.get(k):s.put(v,k);x.onsuccess=()=>r(x.result);x.onerror=()=>r()}}catch(e){r()}});
 let wpKey='';
 function wpLook(){const b=cfg('wpb',14),d=cfg('wpd',45);ide.style.setProperty('--wpb',b+'px');ide.style.setProperty('--wpd',d/100);$('#v-b').textContent=b+'px';$('#v-d').textContent=d+'%'}
 function applyWp(){const w=cfg('wp',''),on=w==='img'?!!ED.img:!!WPS[w],key=on?(w==='img'?'img:'+ED.img.length:w):'';
@@ -2338,22 +2337,27 @@ $('#b-hclear').onclick=()=>{S.hist=[];localStorage.pd_hist='[]';renderHist()};
 const theme=()=>document.documentElement.dataset.theme=cfg('light',false)?'light':'dark';
 const glass=()=>document.documentElement.classList.toggle('noglass',!cfg('glass',true));
 /* terminal: wallpaper e tamanho */
-function termUI(){const t=$('.tm'),w=localStorage.pd_termwp,d=cfg('termDim',60),h=cfg('termH',200);
- t.style.setProperty('--tw',w?`url(${w})`:'none');t.style.setProperty('--td',w?d/100:0);t.style.setProperty('--th',h+'px');$('#tw-rm').disabled=!w;$('#tw-d').value=d;$('#tw-h').value=h}
+let TW=localStorage.pd_termwp||'';
+function termWpSet(v){if(TW.startsWith('blob:'))URL.revokeObjectURL(TW);TW=v instanceof Blob?URL.createObjectURL(v):'';termUI()}
+function termUI(){const t=$('.tm'),w=TW,d=cfg('termDim',60),h=cfg('termH',200);
+ t.style.setProperty('--tw',w?`url("${w}")`:'none');t.style.setProperty('--td',w?d/100:0);t.style.setProperty('--th',h+'px');$('#tw-rm').disabled=!w;$('#tw-d').value=d;$('#tw-h').value=h}
+idb('get',null,'termwp').then(v=>{if(v instanceof Blob)termWpSet(v)});
+async function termSave(b){if(await idb('put',b,'termwp')===undefined)return toast('Não foi possível salvar a imagem',1);localStorage.removeItem('pd_termwp');termWpSet(b);toast('Wallpaper aplicado')}
 $('#tw-pick').onclick=()=>$('#tw-f').click();
-$('#tw-rm').onclick=()=>{localStorage.removeItem('pd_termwp');termUI()};
+$('#tw-rm').onclick=async()=>{await idb('put','','termwp');localStorage.removeItem('pd_termwp');termWpSet('')};
 $('#tw-d').oninput=e=>{setCfg('termDim',+e.target.value);termUI()};
 $('#tw-h').oninput=e=>{setCfg('termH',+e.target.value);termUI()};
-$('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
- im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-  try{localStorage.pd_termwp=c.toDataURL('image/jpeg',.8);termUI();toast('Wallpaper aplicado')}catch(x){toast('Sem espaço para salvar a imagem',1)}};
+$('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.type==='image/gif'||/\.gif$/i.test(f.name))return f.size>15*1024*1024?toast('GIF muito grande (máximo 15 MB)',1):termSave(new Blob([f],{type:'image/gif'}));
+ const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?termSave(b):toast('Imagem inválida',1),'image/jpeg',.8)};
  im.onerror=()=>toast('Imagem inválida',1);im.src=u};
 {const g=$('#tm-grip');let y=null,h0=0;g.onpointerdown=e=>{y=e.clientY;h0=$('#term').offsetHeight;g.setPointerCapture(e.pointerId)};
  g.onpointermove=e=>{if(y===null)return;setCfg('termH',Math.round(Math.max(100,Math.min(520,h0+e.clientY-y))));termUI()};g.onpointerup=g.onpointercancel=()=>y=null}
 $('#tm-clear').onclick=()=>{$('#term').textContent=''};
 $('#tm-copy').onclick=()=>{const t=[...$('#term').children].map(x=>x.textContent).join('\n');if(!t)return toast('Terminal vazio',1);navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar',1))};
 termUI();
-const APPV='2026-12-10 · texto de terminal';$('#ver').textContent='Versão do app: '+APPV;
+const APPV='2026-12-10 · gif no terminal';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 $$('[data-cfg]').forEach(el=>{const k=el.dataset.cfg;el.checked=cfg(k,el.dataset.def==='1');el.onchange=()=>{setCfg(k,el.checked);buzz(8);if(k==='light')theme();if(k==='glass')glass();render()}});
 $('#o-ignore').value=cfg('ignore','.DS_Store,node_modules,.git,Thumbs.db');$('#o-ignore').oninput=e=>setCfg('ignore',e.target.value);
