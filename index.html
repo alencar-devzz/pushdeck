@@ -974,7 +974,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 .bc::-webkit-scrollbar{display:none}
 .bc .bs{display:inline-flex;align-items:center;gap:5px;flex:none;border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
 .bc .bs:hover,.bc .bs[aria-expanded=true]{background:var(--fill);color:var(--fg)}
-.bc .bs[aria-current=page]{color:var(--fg);font-weight:600}
+.bc .bs[aria-current=page]{color:var(--fg);font-weight:600;cursor:default}.bc .bs[aria-current=page]:hover{background:none}
 .bc .bs svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bc .bs .bcd{width:10px;height:10px;opacity:.5}
 .bc .bs.home{padding:6px 7px}
@@ -2510,24 +2510,22 @@ $$('.tab').forEach(t=>{if(t.id==='t-editor')return;const h=$(':scope>.head',t),b
 
 /* ---------- breadcrumb interativo no topo de cada aba ---------- */
 const SEC_OF={};SECS.forEach(([lab,ks])=>ks.forEach(k=>{SEC_OF[k]=[lab,ks]}));
-const BC_SEP='<span class="sp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>',BC_DN='<svg class="bcd" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',BC_HOME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
+const BC_SEP='<span class="sp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>',BC_HOME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
 function renderCrumb(n){if(!CRUMB_ON)return;const t=$('#t-'+n),sc=SEC_OF[n];if(!t||!sc)return;
  const h=n==='editor'?$('.top',t):$(':scope>.topbar',t);if(!h)return;
  let bc=$('.bc',h);
  if(!bc){bc=document.createElement('nav');bc.className='bc';bc.setAttribute('aria-label','Você está em');
   if(n==='editor'){const tg=$('#x-tg',h);if(tg)tg.after(bc);else h.prepend(bc)}else h.append(bc);
-  bc.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;buzz(6);
-   if(KB.isOpen(b)){KB.close();return}
-   const k=b.dataset.bc,cur=$('#t-'+n);
-   if(k==='home'){KB.close();tab('enviar',0)}
-   else if(k==='sec')KB.open(b,SECS.map(([lab,ks])=>({l:lab,on:lab===SEC_OF[n][0],fn:()=>tab(ks[0])})),{left:1,kbd:e.detail===0});
-   else if(k==='tab')KB.open(b,SEC_OF[n][1].map(kk=>({l:NAMES[kk],i:'<path d="'+ICONS[kk]+'"/>',on:kk===n,fn:()=>tab(kk)})),{left:1,kbd:e.detail===0});
-   else if(k==='pane')KB.open(b,cur.ps.map((p,j)=>({l:p.dataset.n,on:j===cur.cur,fn:()=>tab(n,j)})),{left:1,kbd:e.detail===0})})}
+  bc.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b||b.getAttribute('aria-current')==='page')return;buzz(6);
+   const k=b.dataset.bc;
+   if(k==='home')tab('enviar',0);
+   else if(k==='sec')tab(SEC_OF[n][1][0]);
+   else if(k==='tab')tab(n,0)})}
  const ps=t.ps||[],hasPane=ps.length>1;
  bc.innerHTML=`<button type="button" class="bs home" data-bc="home" title="Início" aria-label="Início">${BC_HOME}</button>${BC_SEP}`
-  +`<button type="button" class="bs" data-bc="sec" aria-haspopup="menu" aria-expanded="false">${esc(sc[0])}${BC_DN}</button>${BC_SEP}`
-  +`<button type="button" class="bs" data-bc="tab" aria-haspopup="menu" aria-expanded="false"${hasPane?'':' aria-current="page"'}>${esc(NAMES[n])}${BC_DN}</button>`
-  +(hasPane?`${BC_SEP}<button type="button" class="bs" data-bc="pane" aria-haspopup="menu" aria-expanded="false" aria-current="page">${esc(ps[t.cur].dataset.n)}${BC_DN}</button>`:'');
+  +`<button type="button" class="bs" data-bc="sec">${esc(sc[0])}</button>${BC_SEP}`
+  +`<button type="button" class="bs" data-bc="tab"${hasPane?'':' aria-current="page"'}>${esc(NAMES[n])}</button>`
+  +(hasPane?`${BC_SEP}<button type="button" class="bs" data-bc="pane" aria-current="page">${esc(ps[t.cur].dataset.n)}</button>`:'');
  bc.scrollLeft=bc.scrollWidth}
 CRUMB_ON=true;TABS.forEach(k=>renderCrumb(k));
 
