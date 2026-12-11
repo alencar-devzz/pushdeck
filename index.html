@@ -80,7 +80,7 @@ button.r{cursor:pointer;transition:background .25s}button.r:active{background:va
 .item{display:grid;grid-template-columns:28px 1fr auto 28px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
 .item:last-child{border:0}
 .item input[type=text]{background:none;border:0;outline:0;color:var(--fg);font:13px ui-monospace,SF Mono,Menlo,monospace;min-width:0;padding:4px}.item small{display:block;color:var(--mut);font-size:11px;padding:0 4px}
-.tag{border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;background:rgba(48,209,88,.18);color:var(--green)}.tag.rep{background:rgba(255,159,10,.2);color:var(--orange)}
+.tag{border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;background:rgba(48,209,88,.18);color:var(--green)}.tag.rep{background:rgba(255,159,10,.2);color:var(--orange)}.tag.chk{background:var(--fill,rgba(128,128,128,.2));color:var(--fg,inherit);opacity:.6;animation:blink 1s ease-in-out infinite;min-width:34px;text-align:center}
 .circ{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mut);background:transparent;cursor:pointer;position:relative;transition:transform .35s var(--spring),background .2s,border-color .2s;margin:0}
 .circ:checked{background:var(--blue);border-color:var(--blue)}.circ:checked:after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.circ:active{transform:scale(.8)}
 .x{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,69,58,.16);position:relative;cursor:pointer;transition:transform .35s var(--spring)}.x:active{transform:scale(.8)}
@@ -1675,18 +1675,38 @@ async function accAct(k,id,b){const a=Acc.list().find(x=>x.id===id);if(!a)return
  else if(k==='rm'){if(!await dlg({title:'Remover conta?',text:`${a.label}${a.login?' (@'+a.login+')':''}\nO token salvo será apagado deste aparelho.`,ok:'Remover',danger:true}))return;DBX.b.del(id);DBX.persist();renderAccounts();toast('Conta removida')}}
 $('#acc-list').onclick=e=>{const b=e.target.closest('button[data-a]'),el=e.target.closest('.acct');if(!b||!el)return;accAct(b.dataset.a,+el.dataset.id,b)};
 async function loadBranches(){
- const [o,r]=rv();if(!r)return;const bs=await GH.req(`/repos/${o}/${r}/branches?per_page=100`);branches=bs.map(b=>b.name);
- const def=(repos.find(x=>x.full_name===o+'/'+r)||{}).default_branch;setPick('p-branch',branches.includes(def)?def:branches[0]);await loadTree()}
+ const [o,r]=rv();if(!r)return;
+ const def=(repos.find(x=>x.full_name===o+'/'+r)||{}).default_branch,rk=o+'/'+r;
+ /* lista de branches e árvore da branch padrão carregam ao mesmo tempo (antes era um depois do outro) */
+ const bp=GH.req(`/repos/${o}/${r}/branches?per_page=100`);
+ let tp=null;
+ if(def){setPick('p-branch',def);tp=loadTree()}
+ const bs=await bp;if(rv().join('/')!==rk)return;
+ branches=bs.map(b=>b.name);
+ if(!def){setPick('p-branch',branches[0]);await loadTree();return}
+ if(!branches.includes(def)){setPick('p-branch',branches[0]);await loadTree();return}
+ await tp}
+/* cache das árvores já abertas: ao voltar para um repositório/branch as etiquetas aparecem na hora e são conferidas em seguida */
+const TC=new Map();
+function treeReady(){return S.treeFor===rv().join('/')+'@'+P['p-branch'].v}
+function applyTree(t,tk){
+ S.tree=t.tree;S.treeFor=tk;S.trunc=!!t.truncated;
+ S.paths=new Set(S.tree.filter(x=>x.type==='blob').map(x=>x.path));dirs=S.tree.filter(x=>x.type==='tree').map(x=>x.path).sort();
+ const kd=P['p-dest'].v;setPick('p-dest',dirs.includes(kd)?kd:'');renderRepo();render();pv()}
 async function loadTree(){
  const [o,r]=rv(),b=P['p-branch'].v;if(!r||!b)return;
  S.origCache=new Map();wsSwitch(o+'/'+r);
- const tk=o+'/'+r+'@'+b,fresh=S.treeFor!==tk;S.ldTree=fresh;
- if(fresh){SK.start($('#rtree'),null,SK.rows(8));$('#rinfo').innerHTML=SK.inl('240px');exTree()}
- try{const t=await GH.req(`/repos/${o}/${r}/git/trees/${encodeURIComponent(b)}?recursive=1`);S.tree=t.tree;S.treeFor=o+'/'+r+'@'+b;S.trunc=!!t.truncated;
-  S.paths=new Set(S.tree.filter(x=>x.type==='blob').map(x=>x.path));dirs=S.tree.filter(x=>x.type==='tree').map(x=>x.path).sort();
-  const kd=P['p-dest'].v;setPick('p-dest',dirs.includes(kd)?kd:'');renderRepo();render();pv()}
- catch(e){S.tree=[];S.paths=new Set();dirs=[];toast('Árvore: '+e.message,1)}
- finally{S.ldTree=false;$('#rtree').removeAttribute('aria-busy');if(!S.tree.length){try{renderRepo()}catch(_){}exTree()}}}
+ const tk=o+'/'+r+'@'+b,fresh=S.treeFor!==tk,my=S.treeReq=(S.treeReq||0)+1;S.ldTree=fresh;
+ const cached=fresh&&TC.get(tk);
+ if(cached)applyTree(cached,tk);
+ else if(fresh){SK.start($('#rtree'),null,SK.rows(8));$('#rinfo').innerHTML=SK.inl('240px');exTree();render()}
+ try{const t=await GH.req(`/repos/${o}/${r}/git/trees/${encodeURIComponent(b)}?recursive=1`);if(my!==S.treeReq)return;
+  TC.delete(tk);TC.set(tk,{tree:t.tree,truncated:t.truncated});if(TC.size>8)TC.delete(TC.keys().next().value);
+  applyTree(t,tk)}
+ catch(e){if(my!==S.treeReq)return;
+  if(!cached){S.tree=[];S.paths=new Set();dirs=[];S.treeFor=tk;TC.delete(tk);render()}
+  toast('Árvore: '+e.message,1)}
+ finally{if(my===S.treeReq){S.ldTree=false;$('#rtree').removeAttribute('aria-busy');if(!S.tree.length){try{renderRepo()}catch(_){}exTree()}}}}
 /* ---------- branches e pull requests ---------- */
 pick('p-pr-head','De (head)',()=>branches.map(b=>({v:b,l:b})));pick('p-pr-base','Para (base)',()=>branches.map(b=>({v:b,l:b})));
 async function loadBranchList(){const [o,r]=rv();if(!GH.token||!r)return;
@@ -1878,17 +1898,17 @@ $('#b-files').onclick=()=>$('#f-files').click();$('#b-folder').onclick=()=>$('#f
 $('#f-files').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};$('#f-folder').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 let rq=0;function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;renderNow()})}
 function renderNow(){
- const q=$('#filter').value.toLowerCase(),st=f=>S.paths.has(full(f))?'rep':'new';
+ const q=$('#filter').value.toLowerCase(),st=f=>!treeReady()?'chk':S.paths.has(full(f))?'rep':'new';
  let l=S.files.filter(f=>!f.gone&&full(f).toLowerCase().includes(q));
  l.sort((a,b)=>S.sort==='size'?b.size-a.size:S.sort==='status'?st(a).localeCompare(st(b)):a.rel.localeCompare(b.rel));
- $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':'NOVO'}</span>${KB.btn('q')}<button class="x"></button></div>`).join(''):`<div class="empty">${S.files.length?'Nada encontrado no filtro':'Fila vazia'}</div>`;
+ $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':st(f)==='chk'?'…':'NOVO'}</span>${KB.btn('q')}<button class="x"></button></div>`).join(''):`<div class="empty">${S.files.length?'Nada encontrado no filtro':'Fila vazia'}</div>`;
  qbar(l);
  const sel=S.files.filter(f=>f.sel),rep=sel.filter(f=>st(f)==='rep').length;
- $('#s-files').textContent=sel.length;$('#s-size').textContent=fmt(sel.reduce((a,f)=>a+f.size,0));$('#s-new').textContent=sel.length-rep;$('#s-rep').textContent=rep;$('#s-commits').textContent=S.hist.length;exTree();status();renderDiff();
+ $('#s-files').textContent=sel.length;$('#s-size').textContent=fmt(sel.reduce((a,f)=>a+f.size,0));{const ck=!treeReady();$('#s-new').textContent=ck?'…':sel.length-rep;$('#s-rep').textContent=ck?'…':rep}$('#s-commits').textContent=S.hist.length;exTree();status();renderDiff();
  const big=sel.filter(f=>f.size>45*1024*1024),sw=$('#secwarn');if(sw)sw.innerHTML=big.length?`<div class="warnbox">⚠ ${big.length} arquivo(s) grande(s) (>45MB) na seleção — o GitHub recusa acima de 100MB e o envio pode demorar</div>`:''}
-function renderDiff(){const dl=$('#difflist');if(!dl)return;const st=f=>S.paths.has(full(f))?'rep':'new';
+function renderDiff(){const dl=$('#difflist');if(!dl)return;const st=f=>!treeReady()?'chk':S.paths.has(full(f))?'rep':'new';
  if(!S.files.length){dl.innerHTML='<div class="empty">Fila vazia</div>';return}
- dl.innerHTML=S.files.map(f=>`<div class="ditem" data-id="${f.id}"><div class="dihd"><input class="circ" type="checkbox" ${f.sel?'checked':''}><b>${esc(full(f))}</b><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':'NOVO'}</span><button type="button" class="dtoggle">ver diff</button></div><div class="dibody" hidden></div></div>`).join('')}
+ dl.innerHTML=S.files.map(f=>`<div class="ditem" data-id="${f.id}"><div class="dihd"><input class="circ" type="checkbox" ${f.sel?'checked':''}><b>${esc(full(f))}</b><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':st(f)==='chk'?'…':'NOVO'}</span><button type="button" class="dtoggle">ver diff</button></div><div class="dibody" hidden></div></div>`).join('')}
 $('#difflist').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const it=e.target.closest('.ditem'),f=S.files.find(x=>x.id==it.dataset.id);if(f){f.sel=e.target.checked;buzz(6);render()}});
 $('#difflist').addEventListener('click',async e=>{const b=e.target.closest('.dtoggle');if(!b)return;const it=b.closest('.ditem'),body=it.querySelector('.dibody'),f=S.files.find(x=>x.id==it.dataset.id);if(!f)return;
  if(!body.hidden){body.hidden=true;b.textContent='ver diff';return}
