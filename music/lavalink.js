@@ -1,6 +1,6 @@
 /* Pushdeck Lavalink: cliente de busca (REST v4) para o player.
-   ============ CONFIGURE AQUI ============
-   Preencha o(s) seu(s) servidor(es) Lavalink v4. Se houver mais de um, o app tenta na ordem até um responder.
+   ============ CONFIGURAÇÃO ============
+   Já vem com um servidor Lavalink v4 público. Adicione o(s) seu(s) abaixo se quiser. Se houver mais de um, o app tenta na ordem até um responder.
    - host:     endereço do servidor, sem http:// (ex.: 'lavalink.meudominio.com')
    - port:     porta (443 para https, 80 para http, ou a do seu servidor, ex.: 2333)
    - secure:   true = https | false = http
@@ -13,7 +13,10 @@
 'use strict';
 const CONFIG=window.PD_LAVALINK=Object.assign({
  nodes:[
-  {host:'COLOQUE-SEU-HOST-AQUI',port:443,secure:true,password:'youshallnotpass'}
+  /* servidor público gratuito (lista AjieDev/Free-Lavalink); pode ficar fora do ar ou lento a qualquer hora */
+  {host:'lavalinkv4.serenetia.com',port:443,secure:true,password:'https://dsc.gg/ajidevserver'}
+  /* para usar o seu próprio, adicione outro nó aqui (o app tenta na ordem):
+  ,{host:'COLOQUE-SEU-HOST-AQUI',port:443,secure:true,password:'sua-senha'} */
  ],
  source:'ytsearch',   /* 'ytsearch' (YouTube) ou 'ytmsearch' (YouTube Music) */
  limit:15,            /* máximo de resultados */
