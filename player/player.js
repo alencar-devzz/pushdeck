@@ -2,6 +2,7 @@
    API (para a proxima fase: upload e YouTube):
    PDPlayer.setQueue([{title,artist,cover,src,lyrics}], inicio=0, tocar=false)
    PDPlayer.add(faixa, tocar=false) | play() | pause() | toggle() | next() | prev() | show() | hide() | setEnabled(bool)
+   Evento 'pdplayer' (window): detail={track,playing}, a cada troca de faixa ou play/pause.
    lyrics: texto LRC ("[00:12.50] linha") ou texto simples (distribuido pela duracao) ou [{t,text}] */
 (function(){
 'use strict';
@@ -45,6 +46,7 @@ function tick(){const t=A.currentTime||0,d=A.duration,p=isFinite(d)&&d>0?Math.mi
  if(!A.paused)raf=requestAnimationFrame(tick)}
 
 function setPlayUI(){root.classList.toggle('pl-play',!A.paused&&cur>=0);
+ try{dispatchEvent(new CustomEvent('pdplayer',{detail:{track:cur>=0?Q[cur]:null,playing:!A.paused&&cur>=0}}))}catch(e){}
  if('mediaSession'in navigator)navigator.mediaSession.playbackState=A.paused?'paused':'playing'}
 
 function load(i,go){if(i<0||i>=Q.length)return;cur=i;const t=Q[i];

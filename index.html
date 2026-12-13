@@ -1023,7 +1023,9 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
 <link rel="stylesheet" href="player/player.css?v=5">
-<script src="player/player.js?v=5" defer></script>
+<script src="player/player.js?v=6" defer></script>
+<link rel="stylesheet" href="music/music.css?v=1">
+<script src="music/music.js?v=1" defer></script>
 <style>/* logo nova (seta + deck) */
 .logo{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a84ff'/%3E%3Cstop offset='.6' stop-color='%236e50ff'/%3E%3Cstop offset='1' stop-color='%23bf5af2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cg fill='none' stroke='white' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 62V28M36 41l14-14 14 14M33 71h34'/%3E%3Cpath d='M40 80h20' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat !important;box-shadow:0 6px 16px rgba(10,132,255,.35) !important;border:0 !important}
 .logo:after{display:none !important}</style>
@@ -1172,6 +1174,20 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
   <div class="pane" data-n="Ao vivo"><div id="lg-live"></div></div>
   <div class="pane" data-n="Erros do código"><div id="lg-err"></div></div>
   <div class="pane" data-n="Registro"><div id="lg-log"></div></div>
+</section>
+
+<section class="tab" id="t-musica">
+  <div class="head"><button class="hbg" data-rail title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div><div class="large">Música</div><div class="sub">Arquivos para o player e busca</div></div></div>
+  <div class="pane" data-n="Músicas"><div class="sec">Músicas</div>
+  <div class="group"><label class="r mu-sw"><span class="l">Buscar no YouTube<small>Mostra a opção YouTube na busca do player</small></span><input class="sw" type="checkbox" data-cfg="ytsearch" data-def="1"></label></div>
+  <div class="mu-top"><button type="button" class="btn xl" id="mu-add" style="flex:1">Adicionar músicas</button></div>
+  <input type="file" id="mu-file" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.oga,.opus,.wav,.weba,.lrc" multiple hidden>
+  <div class="mu-prog" id="mu-prog" hidden><i></i></div>
+  <div class="note" id="mu-stat">Nenhuma música enviada ainda</div>
+  <div class="mu-top" id="mu-actions" hidden><button type="button" class="btn gray sm" id="mu-playall">Tocar tudo</button><button type="button" class="btn gray sm" id="mu-shuffle">Aleatório</button><button type="button" class="btn red sm" id="mu-clear">Apagar todas</button></div>
+  <div class="mu-drop" id="mu-drop"><div class="list" id="mu-list"></div></div>
+  <div class="note">Dica: envie também o arquivo .lrc com o mesmo nome da música para ver a letra sincronizada no player. Os arquivos ficam guardados só neste aparelho.</div>
+  </div>
 </section>
 
 <section class="tab" id="t-historico">
@@ -1458,8 +1474,9 @@ async function computeDiff(path,after,isNew){if(BINQ.test(path))return'<div clas
 
 /* ---------- navegacao (barra lateral esquerda) ---------- */
 const ICONS={logger:'M4 6h16M4 11h10M4 16h16M4 21h7',enviar:'M12 16V5m0 0l-4 4m4-4l4 4M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3',repo:'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z',editor:'M8 8l-4 4 4 4m8-8l4 4-4 4M14 5l-4 14',commits:'M12 15a3 3 0 100-6 3 3 0 000 6zM3 12h6m6 0h6',branches:'M6 3v12M6 3a3 3 0 110 0zM6 21a3 3 0 110-6 3 3 0 010 6zM18 9a3 3 0 110-6 3 3 0 010 6zM6 9c0 6 6 6 12 6M18 9v3',issues:'M12 8v5m0 3h.01M12 21a9 9 0 100-18 9 9 0 000 18z',deploy:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v18M4 7.5l8 4.5 8-4.5',historico:'M12 7v5l3 2M21 12a9 9 0 11-3-6.7M21 4v4h-4',ajustes:'M4 7h10m4 0h2M4 17h2m4 0h10M16 4v6M8 14v6',ajuda:'M12 17h.01M9.5 9a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 21a9 9 0 100-18 9 9 0 000 18z'};
-const NAMES={logger:'Logger',enviar:'Enviar',repo:'Repos',branches:'Ramos',editor:'Editor',commits:'Commits',issues:'Issues',deploy:'Deploy',metricas:'Métricas',historico:'Histórico',ajustes:'Ajustes',ajuda:'Ajuda'};
+const NAMES={logger:'Logger',enviar:'Enviar',repo:'Repos',branches:'Ramos',editor:'Editor',commits:'Commits',issues:'Issues',deploy:'Deploy',metricas:'Métricas',musica:'Música',historico:'Histórico',ajustes:'Ajustes',ajuda:'Ajuda'};
 ICONS.metricas='M5 20V11M12 20V4M19 20v-6';
+ICONS.musica='M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z';
 const TABS=Object.keys(NAMES);
 /* o menu (abas principais + subabas) e montado mais abaixo, junto com os paineis */
 function syncRail(n){
@@ -2499,7 +2516,7 @@ zoom(0);layout();
 $$('.tab').forEach(t=>{const ps=$$(':scope>.pane',t);t.cur=0;if(!ps.length)return;t.ps=ps;
  const cr=document.createElement('div');cr.className='crumb';ps[0].before(cr);
  t.go=i=>{t.cur=i;ps.forEach((p,j)=>p.classList.toggle('on',i===j));cr.textContent=ps[i].dataset.n;renderCrumb(t.id.slice(2))};t.go(0)});
-const SECS=[['Código',['enviar','repo','editor']],['Versionamento',['branches','commits','issues','deploy']],['Painel',['metricas','historico','logger']],['App',['ajustes','ajuda']]];
+const SECS=[['Código',['enviar','repo','editor']],['Versionamento',['branches','commits','issues','deploy']],['Painel',['metricas','historico','logger']],['Mídia',['musica']],['App',['ajustes','ajuda']]];
 SECS.forEach(([lab,ks])=>{const h=document.createElement('div');h.className='nsec';h.textContent=lab;$('#nav').append(h);ks.forEach(k=>{const t=$('#t-'+k),g=document.createElement('div'),ps=t.ps||[];g.className='grp';g.dataset.g=k;
  g.innerHTML=`<button class="mn" data-tab="${k}"><svg viewBox="0 0 24 24"><path d="${ICONS[k]}"/></svg><span>${NAMES[k]}</span>${ps.length?'<i class="chev"></i>':''}</button>`+(ps.length?`<div class="subs"><div class="subi">${ps.map((p,i)=>`<button class="sb" data-i="${i}">${esc(p.dataset.n)}</button>`).join('')}</div></div>`:'');
  $('.mn',g).onclick=()=>{buzz(6);if(!ps.length){tab(k);return}const open=!g.classList.contains('open');$$('#nav .grp').forEach(x=>x.classList.remove('open'));g.classList.toggle('open',open)};
@@ -2614,7 +2631,7 @@ $('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
 $('#tm-clear').onclick=()=>{$('#term').textContent=''};
 $('#tm-copy').onclick=()=>{const t=[...$('#term').children].map(x=>x.textContent).join('\n');if(!t)return toast('Terminal vazio',1);navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar',1))};
 termUI();
-const APPV='2026-12-13 · player de música v5';$('#ver').textContent='Versão do app: '+APPV;
+const APPV='2026-12-13 · música: envio de arquivos v1';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 /* elastic switch: dispara a animação só quando o usuário muda o estado (não ao carregar) */
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sw'))return;t.classList.remove('sw-in','sw-out');void t.offsetWidth;t.classList.add(t.checked?'sw-in':'sw-out')},true);
@@ -2622,7 +2639,7 @@ document.addEventListener('animationend',e=>{const t=e.target;if(t.classList&&t.
 $$('[data-cfg]').forEach(el=>{const k=el.dataset.cfg;el.checked=cfg(k,el.dataset.def==='1');el.onchange=()=>{setCfg(k,el.checked);buzz(8);if(k==='light')theme();if(k==='glass')glass();if(k==='player'&&window.PDPlayer)PDPlayer.setEnabled(el.checked);render()}});
 $('#o-ignore').value=cfg('ignore','.DS_Store,node_modules,.git,Thumbs.db');$('#o-ignore').oninput=e=>setCfg('ignore',e.target.value);
 $('#o-prefix').value=cfg('prefix','');$('#o-prefix').oninput=e=>setCfg('prefix',e.target.value);
-$('#b-wipe').onclick=async()=>{if(await dlg({title:'Apagar tudo?',text:'Remove contas salvas, banco de dados, histórico e ajustes deste aparelho.',ok:'Apagar',danger:true})){try{await DBX.wipe()}catch(e){}localStorage.clear();sessionStorage.clear();location.reload()}};
+$('#b-wipe').onclick=async()=>{if(await dlg({title:'Apagar tudo?',text:'Remove contas salvas, banco de dados, histórico e ajustes deste aparelho.',ok:'Apagar',danger:true})){try{await DBX.wipe()}catch(e){}try{window.PDMusic&&await PDMusic.wipe()}catch(e){}localStorage.clear();sessionStorage.clear();location.reload()}};
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'&&!document.body.classList.contains('ed-on'))send();if(e.key==='Escape'){closeDD();closePop()}});
 
 /* ---------- app instalavel (PWA) ---------- */
