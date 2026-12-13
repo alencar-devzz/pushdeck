@@ -5,8 +5,8 @@
    lyrics: texto LRC ("[00:12.50] linha") ou texto simples (distribuido pela duracao) ou [{t,text}] */
 (function(){
 'use strict';
-const LH=20,BOX=74,POSK='pd_player_pos',MINK='pd_player_min',FW=284,MW=58,MG=8,RING=166.5;
-const IC={prev:'<path d="M6 6h2v12H6zM20 6v12L9.5 12z"/>',next:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',note:'<path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/>'};
+const LH=20,BOX=74,POSK='pd_player_pos',MINK='pd_player_min',FW=320,MW=58,MG=8,RING=166.5;
+const IC={prev:'<path d="M6 6h2v12H6zM20 6v12L9.5 12z"/>',next:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',bt:'<path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>',note:'<path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const PREVIEW=['Suas músicas','aparecem aqui','com a letra passando','em fade, assim','· · ·'];
 const A=new Audio();A.preload='metadata';
@@ -51,14 +51,13 @@ function load(i,go){if(i<0||i>=Q.length)return;cur=i;const t=Q[i];
  root.classList.remove('pl-empty');clearInterval(pv);
  E.tt.innerHTML='<b></b><span></span>';E.tt.firstChild.textContent=t.title||'Sem título';E.tt.lastChild.textContent=t.artist?' · '+t.artist:'';
  const has=!!t.cover;['.pl-cover','.pl-bub i'].forEach(s=>{const e=$(s);e.classList.toggle('has',has);e.style.backgroundImage=has?`url("${String(t.cover).replace(/"/g,'%22')}")`:''});
- root.classList.toggle('pl-hascov',has);root.style.setProperty('--pl-cov',has?`url("${String(t.cover).replace(/"/g,'%22')}")`:'none');
  const L=parseLyrics(t.lyrics);lyr=L.lines;untimed=L.untimed;
  if(lyr.length){spread();drawLines(lyr)}else{lyr=[];drawLines([{text:'Sem letra para esta música'}]);mark(0)}
  A.src=t.src||'';E.fill.style.width='0';E.knob.style.left='0';E.time.textContent='0:00';E.end.textContent='0:00';E.ring.style.strokeDashoffset=RING;
  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'',artist:t.artist||'',artwork:t.cover?[{src:t.cover}]:[]});
  if(go)A.play().catch(()=>{});setPlayUI()}
 
-function preview(){root.classList.add('pl-empty');root.classList.remove('pl-hascov');lyr=[];let k=0;
+function preview(){root.classList.add('pl-empty');lyr=[];let k=0;
  E.tt.innerHTML='<b>Nenhuma música</b><span> · fila vazia</span>';
  drawLines(PREVIEW.map(text=>({text})));mark(0);clearInterval(pv);
  pv=setInterval(()=>{if(root.hidden||cur>=0)return;k=(k+1)%PREVIEW.length;mark(k)},2200)}
@@ -67,7 +66,7 @@ function preview(){root.classList.add('pl-empty');root.classList.remove('pl-hasc
 function show(){clearTimeout(ht);
  if(root.hidden){root.hidden=false;measure();if(!mini)applySize();place();void root.offsetWidth}
  root.classList.remove('pl-out')}
-function hide(){A.pause();root.classList.add('pl-out');clearTimeout(ht);ht=setTimeout(()=>{root.hidden=true},420)}
+function hide(){A.pause();root.classList.add('pl-out');clearTimeout(ht);ht=setTimeout(()=>{root.hidden=true},200)}
 
 const api={
  setQueue(list,start,go){Q=(list||[]).filter(x=>x&&x.src);if(!Q.length){cur=-1;A.removeAttribute('src');A.load();preview();setPlayUI();return}load(Math.min(start|0,Q.length-1),!!go)},
@@ -84,7 +83,7 @@ function dims(m){return m?[MW,MW]:[FW,fullH]}
 function applySize(){const d=dims(mini);W=d[0];H=d[1];root.style.width=W+'px';root.style.height=H+'px'}
 function bounds(w,h){return {x0:MG,x1:Math.max(MG,innerWidth-w-MG),y0:sat+MG,y1:Math.max(sat+MG,innerHeight-h-MG)}}
 /* resistencia elastica quando o dedo passa da borda */
-const rub=(v,lo,hi)=>v<lo?lo-Math.min(70,(lo-v)*.38):v>hi?hi+Math.min(70,(v-hi)*.38):v;
+const rub=cl;
 function place(rx,ry,free){if(rx===undefined){rx=X;ry=Y}const b=bounds(W,H);
  Dx=free?rub(rx,b.x0,b.x1):cl(rx,b.x0,b.x1);Dy=free?rub(ry,b.y0,b.y1):cl(ry,b.y0,b.y1);
  root.style.transform=`translate3d(${Dx}px,${Dy}px,0)`}
@@ -95,7 +94,8 @@ function initPos(){let p=null;try{p=JSON.parse(localStorage[POSK])}catch(e){}
 /* abre/fecha com animacao: tamanho e posicao animam juntos, o centro fica no mesmo lugar */
 function setMini(m){if(m===mini)return;const w0=W,h0=H;mini=m;
  root.classList.toggle('pl-mini',m);try{localStorage[MINK]=m?'1':'0'}catch(e){}
- applySize();X=Dx+(w0-W)/2;Y=Dy+(h0-H)/2;place();save();tick()}
+ applySize();X=Dx+(w0-W)/2;Y=Dy+(h0-H)/2;place();save();tick();
+ root.classList.remove('pl-swap');void root.offsetWidth;root.classList.add('pl-swap')}
 
 function drag(){let s=null,fr=0,rx=0,ry=0;
  const paint=()=>{fr=0;place(rx,ry,true)};
@@ -123,20 +123,23 @@ function seekBar(){const bar=$('.pl-bar');
 
 function build(){
  root=document.createElement('div');root.id='pl';root.className='pl-empty pl-out';root.setAttribute('role','region');root.setAttribute('aria-label','Player de música');
- root.innerHTML=`<i class="pl-aura"></i><i class="pl-glare"></i>
-  <div class="pl-full">
-   <div class="pl-top"><div class="pl-cover">${svg(IC.note)}</div><div class="pl-ly"><div class="pl-lines"></div></div></div>
-   <div class="pl-meta"><div class="pl-eq"><i></i><i></i><i></i></div><div class="pl-tt"></div><button type="button" class="pl-min" title="Fechar" aria-label="Fechar player">${svg(IC.x)}</button></div>
-   <div class="pl-prog"><span class="pl-time">0:00</span><div class="pl-bar"><div class="pl-fill"></div><div class="pl-knob"></div></div><span class="pl-time pl-end">0:00</span></div>
+ root.innerHTML=`<div class="pl-full">
+   <div class="pl-top"><div class="pl-cover">${svg(IC.note)}</div><div class="pl-ly"><div class="pl-lines"></div></div>
+    <div class="pl-side"><button type="button" class="pl-min" title="Fechar" aria-label="Fechar player">${svg(IC.x)}</button><button type="button" class="pl-bt" title="Silenciar" aria-label="Silenciar">${svg(IC.bt)}</button></div></div>
+   <div class="pl-tt"></div>
    <div class="pl-ctl"><button type="button" class="pl-b pl-pv" title="Anterior" aria-label="Anterior">${svg(IC.prev)}</button>
     <button type="button" class="pl-b pl-pp" title="Tocar ou pausar" aria-label="Tocar ou pausar"><span class="i-pl">${svg(IC.play)}</span><span class="i-pa">${svg(IC.pause)}</span></button>
-    <button type="button" class="pl-b pl-nx" title="Próxima" aria-label="Próxima">${svg(IC.next)}</button></div></div>
+    <button type="button" class="pl-b pl-nx" title="Próxima" aria-label="Próxima">${svg(IC.next)}</button></div>
+   <div class="pl-prog"><span class="pl-time">0:00</span><div class="pl-bar"><div class="pl-fill"></div><div class="pl-knob"></div></div><span class="pl-time pl-end">0:00</span></div>
+   <div class="pl-grip"></div></div>
   <div class="pl-bub" role="button" tabindex="0" title="Abrir player" aria-label="Abrir player"><svg class="pl-ring" viewBox="0 0 58 58" aria-hidden="true"><circle class="rt" cx="29" cy="29" r="26.5"/><circle class="rp" cx="29" cy="29" r="26.5"/></svg><i>${svg(IC.note)}</i></div>`;
  root.hidden=true;document.body.append(root);
  E={full:$('.pl-full'),lines:$('.pl-lines'),fill:$('.pl-fill'),knob:$('.pl-knob'),time:$('.pl-time'),end:$('.pl-end'),tt:$('.pl-tt'),ring:$('.rp')};
  const buzz=()=>{try{navigator.vibrate&&JSON.parse(localStorage.pd_cfg||'{}').haptic!==false&&navigator.vibrate(6)}catch(e){}};
  $('.pl-pp').onclick=()=>{buzz();api.toggle()};$('.pl-pv').onclick=()=>{buzz();api.prev()};$('.pl-nx').onclick=()=>{buzz();api.next()};
  $('.pl-min').onclick=()=>{buzz();setMini(true)};
+ $('.pl-bt').onclick=e=>{A.muted=!A.muted;e.currentTarget.classList.toggle('off',A.muted);buzz()};
+ root.addEventListener('animationend',()=>root.classList.remove('pl-swap'));
  $('.pl-bub').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setMini(false)}});
  root.addEventListener('contextmenu',e=>e.preventDefault());
  A.addEventListener('play',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);setPlayUI()});
