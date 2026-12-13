@@ -1,0 +1,34 @@
+/* Pushdeck Busca: mini modal no estilo do painel do player */
+#ps{position:fixed;left:0;top:0;z-index:160;width:320px;border-radius:30px;color:var(--fg);overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.55);
+  transition:opacity .22s ease,scale .28s cubic-bezier(.2,.9,.3,1);transform-origin:50% 100%;-webkit-user-select:none;user-select:none}
+[data-theme=light] #ps{background:#fff;border-color:rgba(0,0,0,.12);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+#ps[hidden]{display:none}
+#ps.ps-out{opacity:0;scale:.9;pointer-events:none}
+#ps.ps-below{transform-origin:50% 0}
+#ps button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;color:var(--fg);-webkit-tap-highlight-color:transparent}
+#ps button:active{opacity:.6}
+#ps svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ps-h{display:flex;gap:10px;align-items:center;padding:14px 14px 0}
+.ps-in{flex:1;min-width:0;height:38px;border-radius:99px;background:rgba(128,128,128,.28);display:flex;align-items:center;gap:8px;padding:0 12px}
+.ps-in svg{width:16px;height:16px;flex:none;opacity:.7}
+#ps input{all:unset;box-sizing:border-box;flex:1;min-width:0;font:600 14px inherit;color:var(--fg);-webkit-user-select:text;user-select:text}
+#ps input::placeholder{color:var(--mut);font-weight:600}
+#ps input::-webkit-search-cancel-button{display:none}
+#ps .ps-x{width:34px;height:34px;border-radius:50%;background:rgba(128,128,128,.28);flex:none}
+#ps .ps-x svg{width:13px;height:13px;stroke-width:2.6}
+.ps-dd{position:relative;margin:10px 14px 0}
+#ps select{appearance:none;-webkit-appearance:none;width:100%;height:36px;border:0;outline:0;border-radius:99px;padding:0 34px 0 14px;background:rgba(128,128,128,.28);color:var(--fg);font:700 13px inherit;cursor:pointer}
+#ps select option{color:#000;background:#fff}
+.ps-dd:after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--fg);border-bottom:2px solid var(--fg);transform:rotate(45deg);pointer-events:none;opacity:.75}
+.ps-res{margin:10px 0 0;max-height:250px;min-height:60px;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 12px;scrollbar-width:none;-webkit-user-select:none}
+.ps-res::-webkit-scrollbar{display:none}
+.ps-it{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:6px;border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ps-it:active{background:rgba(128,128,128,.22)}
+.ps-c{width:40px;height:40px;border-radius:11px;background:rgba(128,128,128,.28) center/cover no-repeat;display:grid;place-items:center;overflow:hidden}
+.ps-c svg{width:18px;height:18px;fill:var(--fg);stroke:none;opacity:.7}.ps-c.has svg{display:none}
+.ps-m{min-width:0}
+.ps-m b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-m small{display:block;font-size:11.5px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ps-msg{padding:18px 14px;text-align:center;color:var(--mut);font-size:13px;font-weight:600;line-height:1.45}
+.ps-spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(128,128,128,.4);border-top-color:var(--fg);animation:ps-sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes ps-sp{to{rotate:360deg}}

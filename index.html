@@ -1022,10 +1022,13 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 </style>
 <link rel="stylesheet" href="logger/logger.css?v=3">
 <script src="logger/logger.js?v=3"></script>
-<link rel="stylesheet" href="player/player.css?v=5">
-<script src="player/player.js?v=6" defer></script>
+<link rel="stylesheet" href="player/player.css?v=6">
+<script src="player/player.js?v=7" defer></script>
 <link rel="stylesheet" href="music/music.css?v=1">
 <script src="music/music.js?v=1" defer></script>
+<link rel="stylesheet" href="music/search.css?v=1">
+<script src="music/lavalink.js?v=1" defer></script>
+<script src="music/search.js?v=1" defer></script>
 <style>/* logo nova (seta + deck) */
 .logo{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a84ff'/%3E%3Cstop offset='.6' stop-color='%236e50ff'/%3E%3Cstop offset='1' stop-color='%23bf5af2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cg fill='none' stroke='white' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 62V28M36 41l14-14 14 14M33 71h34'/%3E%3Cpath d='M40 80h20' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat !important;box-shadow:0 6px 16px rgba(10,132,255,.35) !important;border:0 !important}
 .logo:after{display:none !important}</style>
@@ -1179,7 +1182,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
 <section class="tab" id="t-musica">
   <div class="head"><button class="hbg" data-rail title="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div><div class="large">Música</div><div class="sub">Arquivos para o player e busca</div></div></div>
   <div class="pane" data-n="Músicas"><div class="sec">Músicas</div>
-  <div class="group"><label class="r mu-sw"><span class="l">Buscar no YouTube<small>Mostra a opção YouTube na busca do player</small></span><input class="sw" type="checkbox" data-cfg="ytsearch" data-def="1"></label></div>
+  <div class="group"><label class="r mu-sw"><span class="l">Buscar no YouTube<small>Mostra a opção YouTube na busca do player (via Lavalink)</small></span><input class="sw" type="checkbox" data-cfg="ytsearch" data-def="1"></label></div>
   <div class="mu-top"><button type="button" class="btn xl" id="mu-add" style="flex:1">Adicionar músicas</button></div>
   <input type="file" id="mu-file" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.oga,.opus,.wav,.weba,.lrc" multiple hidden>
   <div class="mu-prog" id="mu-prog" hidden><i></i></div>
@@ -2631,7 +2634,7 @@ $('#tw-f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
 $('#tm-clear').onclick=()=>{$('#term').textContent=''};
 $('#tm-copy').onclick=()=>{const t=[...$('#term').children].map(x=>x.textContent).join('\n');if(!t)return toast('Terminal vazio',1);navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar',1))};
 termUI();
-const APPV='2026-12-13 · música: envio de arquivos v1';$('#ver').textContent='Versão do app: '+APPV;
+const APPV='2026-12-13 · música: busca YouTube/arquivos v2';$('#ver').textContent='Versão do app: '+APPV;
 $('#b-refresh').onclick=async()=>{toast('Atualizando...');try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+'?v='+Date.now())};
 /* elastic switch: dispara a animação só quando o usuário muda o estado (não ao carregar) */
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sw'))return;t.classList.remove('sw-in','sw-out');void t.offsetWidth;t.classList.add(t.checked?'sw-in':'sw-out')},true);
