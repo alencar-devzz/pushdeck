@@ -2,45 +2,14 @@
    API (para a proxima fase: upload e YouTube):
    PDPlayer.setQueue([{title,artist,cover,src,lyrics}], inicio=0, tocar=false)
    PDPlayer.add(faixa, tocar=false) | play() | pause() | toggle() | next() | prev() | show() | hide() | setEnabled(bool)
-   Faixa do YouTube: {yt:'ID do video',title,artist,cover,src:'(qualquer url)'} toca pelo player do YouTube embutido.
-   Evento 'pdplayer' (window): detail={track,playing}, a cada troca de faixa ou play/pause.
    lyrics: texto LRC ("[00:12.50] linha") ou texto simples (distribuido pela duracao) ou [{t,text}] */
 (function(){
 'use strict';
 const LH=20,BOX=74,POSK='pd_player_pos',MINK='pd_player_min',FW=320,MW=58,MG=8,RING=166.5;
-const IC={prev:'<path d="M6 6h2v12H6zM20 6v12L9.5 12z"/>',next:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',note:'<path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'};
+const IC={prev:'<path d="M6 6h2v12H6zM20 6v12L9.5 12z"/>',next:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',note:'<path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const PREVIEW=['Suas músicas','aparecem aqui','com a letra passando','em fade, assim','· · ·'];
-const AU=new Audio();AU.preload='metadata';let A=AU;
-/* motor do YouTube: imita a parte do <audio> que o painel usa (currentTime, duration, paused, play, pause, eventos) */
-const YA=new EventTarget();let yp=null,yrdy=false,yq=null,ypz=true,yon=false,ymeta=false,yapi=null;YA.msg='';
-const yev=n=>{if(yon)YA.dispatchEvent(new Event(n))};
-Object.defineProperties(YA,{
- currentTime:{get(){try{return yp&&yrdy?yp.getCurrentTime()||0:0}catch(e){return 0}},set(v){try{yp&&yrdy&&yp.seekTo(v,true)}catch(e){}}},
- duration:{get(){try{const d=yp&&yrdy?yp.getDuration():0;return d>0?d:NaN}catch(e){return NaN}}},
- paused:{get(){return ypz}}});
-YA.play=()=>{try{if(yq)yq.go=true;if(yp&&yrdy)yp.playVideo()}catch(e){}return Promise.resolve()};
-YA.pause=()=>{try{if(yq)yq.go=false;if(yp&&yrdy)yp.pauseVideo()}catch(e){}};
-YA.stop=()=>{yon=false;yq=null;ypz=true;try{if(yp&&yrdy)yp.stopVideo()}catch(e){}};
-function yApi(){return yapi||(yapi=new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();const prev=window.onYouTubeIframeAPIReady;
- window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}ok()};
- const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{yapi=null;no(new Error('YouTube indisponível (sem internet?)'))};document.head.append(s)}))}
-function yGo(id,go){if(go)yp.loadVideoById(id);else yp.cueVideoById(id)}
-YA.load=(id,go)=>{yon=true;ymeta=false;ypz=!go;yq={id,go:!!go};
- yApi().then(()=>{if(!yq||yq.id!==id)return;
-  if(yp){if(yrdy)yGo(id,yq.go);return}
-  const box=document.createElement('div');box.style.cssText='position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none';const inner=document.createElement('div');box.append(inner);document.body.append(box);
-  const pv={playsinline:1,controls:0,disablekb:1,fs:0,rel:0,autoplay:go?1:0};if(/^https?:$/.test(location.protocol))pv.origin=location.origin;
-  yp=new YT.Player(inner,{width:200,height:200,videoId:id,playerVars:pv,events:{
-   onReady:()=>{yrdy=true;if(yq&&yq.id!==id)yGo(yq.id,yq.go)},
-   onStateChange:e=>{if(!yon)return;const st=e.data;
-    if(st===1){ypz=false;if(!ymeta){ymeta=true;yev('loadedmetadata')}yev('play')}
-    else if(st===2){ypz=true;yev('pause')}
-    else if(st===0){ypz=true;yev('ended')}},
-   onError:e=>{ypz=true;YA.msg=[101,150,153].includes(e.data)?'Este vídeo não permite tocar fora do YouTube':'Não foi possível tocar este vídeo';yev('error');yev('pause')}}})
- }).catch(e=>{ypz=true;YA.msg=e.message||'YouTube indisponível';yev('error');yev('pause')})};
-function useEng(t,go){const n=t.yt?YA:AU;if(n!==A){try{A.pause()}catch(e){}A=n}
- if(t.yt){AU.pause();YA.load(t.yt,go)}else{YA.stop();AU.src=t.src||''}}
+const A=new Audio();A.preload='metadata';
 let Q=[],cur=-1,lyr=[],untimed=false,ai=-2,raf=0,pv=0,ht=0,seeking=false,root,E={};
 let X=0,Y=0,Dx=0,Dy=0,W=FW,H=215,fullH=215,mini=false,sat=0;
 const $=s=>root.querySelector(s);
@@ -76,7 +45,6 @@ function tick(){const t=A.currentTime||0,d=A.duration,p=isFinite(d)&&d>0?Math.mi
  if(!A.paused)raf=requestAnimationFrame(tick)}
 
 function setPlayUI(){root.classList.toggle('pl-play',!A.paused&&cur>=0);
- try{dispatchEvent(new CustomEvent('pdplayer',{detail:{track:cur>=0?Q[cur]:null,playing:!A.paused&&cur>=0}}))}catch(e){}
  if('mediaSession'in navigator)navigator.mediaSession.playbackState=A.paused?'paused':'playing'}
 
 function load(i,go){if(i<0||i>=Q.length)return;cur=i;const t=Q[i];
@@ -85,7 +53,7 @@ function load(i,go){if(i<0||i>=Q.length)return;cur=i;const t=Q[i];
  const has=!!t.cover;['.pl-cover','.pl-bub i'].forEach(s=>{const e=$(s);e.classList.toggle('has',has);e.style.backgroundImage=has?`url("${String(t.cover).replace(/"/g,'%22')}")`:''});
  const L=parseLyrics(t.lyrics);lyr=L.lines;untimed=L.untimed;
  if(lyr.length){spread();drawLines(lyr)}else{lyr=[];drawLines([{text:'Sem letra para esta música'}]);mark(0)}
- useEng(t,go);E.fill.style.width='0';E.knob.style.left='0';E.time.textContent='0:00';E.end.textContent='0:00';E.ring.style.strokeDashoffset=RING;
+ A.src=t.src||'';E.fill.style.width='0';E.knob.style.left='0';E.time.textContent='0:00';E.end.textContent='0:00';E.ring.style.strokeDashoffset=RING;
  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'',artist:t.artist||'',artwork:t.cover?[{src:t.cover}]:[]});
  if(go)A.play().catch(()=>{});setPlayUI()}
 
@@ -101,7 +69,7 @@ function show(){clearTimeout(ht);
 function hide(){A.pause();root.classList.add('pl-out');clearTimeout(ht);ht=setTimeout(()=>{root.hidden=true},260)}
 
 const api={
- setQueue(list,start,go){Q=(list||[]).filter(x=>x&&x.src);if(!Q.length){cur=-1;YA.stop();A=AU;AU.removeAttribute('src');AU.load();preview();setPlayUI();return}load(Math.min(start|0,Q.length-1),!!go)},
+ setQueue(list,start,go){Q=(list||[]).filter(x=>x&&x.src);if(!Q.length){cur=-1;A.removeAttribute('src');A.load();preview();setPlayUI();return}load(Math.min(start|0,Q.length-1),!!go)},
  add(t,go){if(!t||!t.src)return;Q.push(t);if(cur<0||go)load(Q.length-1,!!go)},
  play(){if(cur>=0)A.play().catch(()=>{})},pause(){A.pause()},toggle(){A.paused?api.play():api.pause()},
  next(){if(cur<Q.length-1)load(cur+1,true);else if(Q.length){A.currentTime=0;A.pause()}},
@@ -161,8 +129,7 @@ function build(){
  root=document.createElement('div');root.id='pl';root.className='pl-empty pl-out';root.setAttribute('role','region');root.setAttribute('aria-label','Player de música');
  root.innerHTML=`<div class="pl-full">
    <div class="pl-top"><div class="pl-cover">${svg(IC.note)}</div><div class="pl-ly"><div class="pl-lines"></div></div>
-    <div class="pl-side"><button type="button" class="pl-min" title="Fechar" aria-label="Fechar player">${svg(IC.x)}</button>
-     <button type="button" class="pl-sr" title="Buscar músicas" aria-label="Buscar músicas">${svg(IC.search)}</button></div></div>
+    <div class="pl-side"><button type="button" class="pl-min" title="Fechar" aria-label="Fechar player">${svg(IC.x)}</button></div></div>
    <div class="pl-tt"></div>
    <div class="pl-ctl"><button type="button" class="pl-b pl-pv" title="Anterior" aria-label="Anterior">${svg(IC.prev)}</button>
     <button type="button" class="pl-b pl-pp" title="Tocar ou pausar" aria-label="Tocar ou pausar"><span class="i-pl">${svg(IC.play)}</span><span class="i-pa">${svg(IC.pause)}</span></button>
@@ -173,18 +140,16 @@ function build(){
  root.hidden=true;document.body.append(root);
  E={full:$('.pl-full'),lines:$('.pl-lines'),fill:$('.pl-fill'),knob:$('.pl-knob'),time:$('.pl-time'),end:$('.pl-end'),tt:$('.pl-tt'),ring:$('.rp')};
  const buzz=()=>{try{navigator.vibrate&&JSON.parse(localStorage.pd_cfg||'{}').haptic!==false&&navigator.vibrate(6)}catch(e){}};
- const onA=(n,f)=>{AU.addEventListener(n,f);YA.addEventListener(n,f)};
  $('.pl-pp').onclick=()=>{buzz();api.toggle()};$('.pl-pv').onclick=()=>{buzz();api.prev()};$('.pl-nx').onclick=()=>{buzz();api.next()};
  $('.pl-min').onclick=()=>{buzz();setMini(true)};
- $('.pl-sr').onclick=()=>{buzz();window.PDSearch&&PDSearch.toggle()};
  root.addEventListener('animationend',()=>root.classList.remove('pl-swap'));
  $('.pl-bub').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setMini(false)}});
  root.addEventListener('contextmenu',e=>e.preventDefault());
- onA('play',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);setPlayUI()});
- onA('pause',()=>{cancelAnimationFrame(raf);tick();setPlayUI()});
- onA('ended',()=>{cancelAnimationFrame(raf);if(cur<Q.length-1)load(cur+1,true);else{setPlayUI();tick()}});
- onA('loadedmetadata',()=>{spread();tick()});
- onA('error',e=>{if(cur>=0&&e.target===A&&(A===YA||A.src))try{window.toast&&window.toast(A===YA?YA.msg||'Não foi possível tocar este vídeo':'Não foi possível tocar esta música',1)}catch(x){}});
+ A.addEventListener('play',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);setPlayUI()});
+ A.addEventListener('pause',()=>{cancelAnimationFrame(raf);tick();setPlayUI()});
+ A.addEventListener('ended',()=>{cancelAnimationFrame(raf);if(cur<Q.length-1)load(cur+1,true);else{setPlayUI();tick()}});
+ A.addEventListener('loadedmetadata',()=>{spread();tick()});
+ A.addEventListener('error',()=>{if(cur>=0&&A.src)try{window.toast&&window.toast('Não foi possível tocar esta música',1)}catch(e){}});
  if('mediaSession'in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
   h('play',api.play);h('pause',api.pause);h('previoustrack',api.prev);h('nexttrack',api.next)}
  const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)';document.body.append(pr);sat=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();

@@ -32,10 +32,8 @@
 .pl-l{height:20px;line-height:20px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;color:var(--mut);transition:opacity .25s ease,color .25s ease}
 .pl-l.d2{opacity:.18}.pl-l.d1{opacity:.5}
 .pl-l.d0{opacity:1;color:var(--fg);font-weight:800}
-.pl-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.pl-side{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
 #pl .pl-min{width:34px;height:34px;border-radius:50%;background:rgba(128,128,128,.28)}
-#pl .pl-sr{width:34px;height:34px;border-radius:50%;background:rgba(128,128,128,.28)}
-#pl .pl-sr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #pl .pl-min svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 
 /* titulo e artista */
