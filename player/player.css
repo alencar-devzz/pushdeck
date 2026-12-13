@@ -3,14 +3,14 @@
 #pl{position:fixed;left:0;top:0;z-index:150;width:320px;height:200px;border-radius:30px;color:var(--fg);overflow:hidden;
   background:#000;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.55);
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform;
-  transition:opacity .18s ease}
+  transition:opacity .25s ease,scale .3s cubic-bezier(.2,.9,.3,1)}
 [data-theme=light] #pl{background:#fff;border-color:rgba(0,0,0,.12);box-shadow:0 10px 28px rgba(0,0,0,.18)}
 #pl[hidden]{display:none}
-#pl.pl-out{opacity:0;pointer-events:none}
+#pl.pl-out{opacity:0;scale:.85;pointer-events:none}
 #pl.pl-drag{cursor:grabbing}
 #pl.pl-mini{border-radius:29px}
-#pl.pl-swap{animation:pl-swap .16s ease-out}
-@keyframes pl-swap{from{opacity:.4}to{opacity:1}}
+#pl.pl-swap{animation:pl-swap .3s cubic-bezier(.2,.9,.3,1.12)}
+@keyframes pl-swap{from{opacity:0;scale:.8}60%{opacity:1}to{opacity:1;scale:1}}
 
 #pl button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;color:var(--fg);-webkit-tap-highlight-color:transparent}
 #pl button:active{opacity:.6}
@@ -35,8 +35,6 @@
 .pl-side{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
 #pl .pl-min{width:34px;height:34px;border-radius:50%;background:rgba(128,128,128,.28)}
 #pl .pl-min svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-#pl .pl-bt{width:26px;height:26px;padding:3px;color:var(--mut)}
-#pl .pl-bt.off{opacity:.35}
 
 /* titulo e artista */
 .pl-tt{padding:8px 16px 0;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

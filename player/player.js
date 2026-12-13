@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 const LH=20,BOX=74,POSK='pd_player_pos',MINK='pd_player_min',FW=320,MW=58,MG=8,RING=166.5;
-const IC={prev:'<path d="M6 6h2v12H6zM20 6v12L9.5 12z"/>',next:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',bt:'<path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/>',note:'<path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/>'};
+const IC={prev:'<path d="M6 6h2v12H6zM20 6v12L9.5 12z"/>',next:'<path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',note:'<path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/>'};
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const PREVIEW=['Suas músicas','aparecem aqui','com a letra passando','em fade, assim','· · ·'];
 const A=new Audio();A.preload='metadata';
@@ -66,7 +66,7 @@ function preview(){root.classList.add('pl-empty');lyr=[];let k=0;
 function show(){clearTimeout(ht);
  if(root.hidden){root.hidden=false;measure();if(!mini)applySize();place();void root.offsetWidth}
  root.classList.remove('pl-out')}
-function hide(){A.pause();root.classList.add('pl-out');clearTimeout(ht);ht=setTimeout(()=>{root.hidden=true},200)}
+function hide(){A.pause();root.classList.add('pl-out');clearTimeout(ht);ht=setTimeout(()=>{root.hidden=true},260)}
 
 const api={
  setQueue(list,start,go){Q=(list||[]).filter(x=>x&&x.src);if(!Q.length){cur=-1;A.removeAttribute('src');A.load();preview();setPlayUI();return}load(Math.min(start|0,Q.length-1),!!go)},
@@ -125,7 +125,7 @@ function build(){
  root=document.createElement('div');root.id='pl';root.className='pl-empty pl-out';root.setAttribute('role','region');root.setAttribute('aria-label','Player de música');
  root.innerHTML=`<div class="pl-full">
    <div class="pl-top"><div class="pl-cover">${svg(IC.note)}</div><div class="pl-ly"><div class="pl-lines"></div></div>
-    <div class="pl-side"><button type="button" class="pl-min" title="Fechar" aria-label="Fechar player">${svg(IC.x)}</button><button type="button" class="pl-bt" title="Silenciar" aria-label="Silenciar">${svg(IC.bt)}</button></div></div>
+    <div class="pl-side"><button type="button" class="pl-min" title="Fechar" aria-label="Fechar player">${svg(IC.x)}</button></div></div>
    <div class="pl-tt"></div>
    <div class="pl-ctl"><button type="button" class="pl-b pl-pv" title="Anterior" aria-label="Anterior">${svg(IC.prev)}</button>
     <button type="button" class="pl-b pl-pp" title="Tocar ou pausar" aria-label="Tocar ou pausar"><span class="i-pl">${svg(IC.play)}</span><span class="i-pa">${svg(IC.pause)}</span></button>
@@ -138,7 +138,6 @@ function build(){
  const buzz=()=>{try{navigator.vibrate&&JSON.parse(localStorage.pd_cfg||'{}').haptic!==false&&navigator.vibrate(6)}catch(e){}};
  $('.pl-pp').onclick=()=>{buzz();api.toggle()};$('.pl-pv').onclick=()=>{buzz();api.prev()};$('.pl-nx').onclick=()=>{buzz();api.next()};
  $('.pl-min').onclick=()=>{buzz();setMini(true)};
- $('.pl-bt').onclick=e=>{A.muted=!A.muted;e.currentTarget.classList.toggle('off',A.muted);buzz()};
  root.addEventListener('animationend',()=>root.classList.remove('pl-swap'));
  $('.pl-bub').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setMini(false)}});
  root.addEventListener('contextmenu',e=>e.preventDefault());
