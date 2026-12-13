@@ -11,7 +11,7 @@ const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const PREVIEW=['Suas músicas','aparecem aqui','com a letra passando','em fade, assim','· · ·'];
 const A=new Audio();A.preload='metadata';
 let Q=[],cur=-1,lyr=[],untimed=false,ai=-2,raf=0,pv=0,ht=0,seeking=false,root,E={};
-let X=0,Y=0,Dx=0,Dy=0,W=FW,H=176,fullH=176,mini=false,sat=0;
+let X=0,Y=0,Dx=0,Dy=0,W=FW,H=215,fullH=215,mini=false,sat=0;
 const $=s=>root.querySelector(s);
 const cl=(v,a,b)=>Math.min(Math.max(a,v),b);
 const cfgOn=()=>{try{return JSON.parse(localStorage.pd_cfg||'{}').player!==false}catch(e){return true}};
@@ -86,15 +86,19 @@ function bounds(w,h){return {x0:MG,x1:Math.max(MG,innerWidth-w-MG),y0:sat+MG,y1:
 const rub=cl;
 function place(rx,ry,free){if(rx===undefined){rx=X;ry=Y}const b=bounds(W,H);
  Dx=free?rub(rx,b.x0,b.x1):cl(rx,b.x0,b.x1);Dy=free?rub(ry,b.y0,b.y1):cl(ry,b.y0,b.y1);
- root.style.transform=`translate3d(${Dx}px,${Dy}px,0)`}
+ root.style.translate=Dx+'px '+Dy+'px'}
 function save(){try{localStorage[POSK]=JSON.stringify([X/Math.max(1,innerWidth),Y/Math.max(1,innerHeight)])}catch(e){}}
 function initPos(){let p=null;try{p=JSON.parse(localStorage[POSK])}catch(e){}
  if(p&&isFinite(p[0])&&isFinite(p[1])){X=p[0]*innerWidth;Y=p[1]*innerHeight}else{X=innerWidth-W-12;Y=innerHeight-H-96}place()}
 
 /* abre/fecha com animacao: tamanho e posicao animam juntos, o centro fica no mesmo lugar */
-function setMini(m){if(m===mini)return;const w0=W,h0=H;mini=m;
+function setMini(m){if(m===mini)return;const cx=Dx+W/2,cy=Dy+H/2;mini=m;
  root.classList.toggle('pl-mini',m);try{localStorage[MINK]=m?'1':'0'}catch(e){}
- applySize();X=Dx+(w0-W)/2;Y=Dy+(h0-H)/2;place();save();tick();
+ if(!m)measure();
+ applySize();
+ /* mantem o canto superior esquerdo no lugar (sem pular); ao abrir, a animacao nasce da bolinha */
+ X=Dx;Y=Dy;place();save();tick();
+ root.style.transformOrigin=m?'50% 50%':Math.round(cx-Dx)+'px '+Math.round(cy-Dy)+'px';
  root.classList.remove('pl-swap');void root.offsetWidth;root.classList.add('pl-swap')}
 
 function drag(){let s=null,fr=0,rx=0,ry=0;

@@ -1,16 +1,16 @@
 /* Pushdeck Player: painel flutuante leve, estilo "tocando agora" (preto, cantos grandes).
    Sem blur, sem animacao de tamanho: so troca rapida com fade, para nao pesar o app. */
-#pl{position:fixed;left:0;top:0;z-index:150;width:320px;height:200px;border-radius:30px;color:var(--fg);overflow:hidden;
+#pl{position:fixed;left:0;top:0;z-index:150;width:320px;height:215px;border-radius:30px;color:var(--fg);overflow:hidden;
   background:#000;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.55);
-  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:translate,scale;
   transition:opacity .25s ease,scale .3s cubic-bezier(.2,.9,.3,1)}
 [data-theme=light] #pl{background:#fff;border-color:rgba(0,0,0,.12);box-shadow:0 10px 28px rgba(0,0,0,.18)}
 #pl[hidden]{display:none}
 #pl.pl-out{opacity:0;scale:.85;pointer-events:none}
 #pl.pl-drag{cursor:grabbing}
 #pl.pl-mini{border-radius:29px}
-#pl.pl-swap{animation:pl-swap .3s cubic-bezier(.2,.9,.3,1.12)}
-@keyframes pl-swap{from{opacity:0;scale:.8}60%{opacity:1}to{opacity:1;scale:1}}
+#pl.pl-swap{animation:pl-swap .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes pl-swap{from{opacity:0;scale:.3}50%{opacity:1}to{opacity:1;scale:1}}
 
 #pl button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;color:var(--fg);-webkit-tap-highlight-color:transparent}
 #pl button:active{opacity:.6}
@@ -18,7 +18,7 @@
 #pl svg{width:100%;height:100%;fill:currentColor;display:block}
 
 .pl-full{position:absolute;left:0;top:0;width:320px}
-#pl.pl-mini .pl-full{display:none}
+#pl.pl-mini .pl-full{visibility:hidden;pointer-events:none}
 
 /* topo: capa, letra ao lado, botoes */
 .pl-top{display:flex;gap:12px;padding:14px 14px 0}
