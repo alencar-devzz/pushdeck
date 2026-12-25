@@ -4,7 +4,7 @@
 import os, glob
 from PIL import Image, ImageDraw, ImageFilter
 
-C1, C2, C3 = (10, 132, 255), (110, 80, 255), (191, 90, 242)   # azul -> indigo -> roxo
+C1 = C2 = C3 = (0, 0, 0)                                        # preto
 BIG = 2048                                                       # area de desenho (supersampling)
 
 
@@ -43,11 +43,9 @@ def glyph(n, scale=1.0):
     def P(x, y):
         return (o + x * k, o + y * k)
 
-    w = int(58 * k)
-    stroke(d, [P(512, 640), P(512, 232)], w, 255)                      # haste da seta
-    stroke(d, [P(352, 392), P(512, 232), P(672, 392)], w, 255)         # ponta da seta
-    stroke(d, [P(300, 730), P(724, 730)], w, 255)                      # deck: carta da frente
-    stroke(d, [P(372, 836), P(652, 836)], w, 150)                      # deck: carta de tras
+    d.polygon([P(*p) for p in [(512,150), (790,450), (620,450), (620,600), (404,600), (404,450), (234,450)]], fill=255)
+    d.polygon([P(*p) for p in [(270,660), (800,660), (750,750), (220,750)]], fill=255)
+    d.polygon([P(*p) for p in [(320,800), (750,800), (705,875), (275,875)]], fill=128)
     return m.resize((n, n), Image.LANCZOS)
 
 
@@ -74,10 +72,10 @@ def compose(n, scale=1.0, shape='square'):
     """Icone n x n. shape: square (sem recorte), round (cantos), circle."""
     bg = gradient(n)
     hl = Image.new('L', (n, n), 0)
-    ImageDraw.Draw(hl).ellipse([-n * .2, -n * .75, n * 1.2, n * .45], fill=40)
+    ImageDraw.Draw(hl).ellipse([-n * .2, -n * .75, n * 1.2, n * .45], fill=18)
     bg.paste((255, 255, 255), mask=hl.filter(ImageFilter.GaussianBlur(n * .08)))
     gm, sh = sombra(n, scale)
-    bg.paste((8, 20, 70), mask=sh)
+    bg.paste((0, 0, 0), mask=sh)
     bg.paste((255, 255, 255), mask=gm)
     im = bg.convert('RGBA')
     if shape in ('round', 'circle'):
@@ -93,7 +91,7 @@ def foreground(n):
     """Camada de frente do icone adaptativo (transparente; glifo na zona segura)."""
     gm, sh = sombra(n, .61)
     im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-    s = Image.new('RGBA', (n, n), (8, 20, 70, 255)); s.putalpha(sh); im.alpha_composite(s)
+    s = Image.new('RGBA', (n, n), (0, 0, 0, 255)); s.putalpha(sh); im.alpha_composite(s)
     w = Image.new('RGBA', (n, n), (255, 255, 255, 255)); w.putalpha(gm); im.alpha_composite(w)
     return im
 

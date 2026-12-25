@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#09090a">
 <title>Pushdeck</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icons/icon-192.png?v=2">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pushdeck"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2519,11 +2519,13 @@ function renderCrumb(n){if(!CRUMB_ON)return;const t=$('#t-'+n),sc=SEC_OF[n];if(!
  let bc=$('.bc',h);
  if(!bc){bc=document.createElement('nav');bc.className='bc';bc.setAttribute('aria-label','Você está em');
   if(n==='editor'){const tg=$('#x-tg',h);if(tg)tg.after(bc);else h.prepend(bc)}else h.append(bc);
-  bc.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b||b.getAttribute('aria-current')==='page')return;buzz(6);
-   const k=b.dataset.bc;
-   if(k==='home')tab('enviar',0);
-   else if(k==='sec')tab(SEC_OF[n][1][0]);
-   else if(k==='tab')tab(n,0)})}
+  bc.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;buzz(6);
+   const k=b.dataset.bc,menu=key=>{$$('#nav .grp').forEach(x=>x.classList.toggle('open',x.dataset.g===key));document.body.classList.add('rail-on');$('#nav .grp[data-g="'+key+'"]')?.scrollIntoView({block:'nearest'})};
+   if(k==='home'){tab('enviar',0);scrollTo({top:0,behavior:'smooth'})}
+   else if(k==='sec')menu(SEC_OF[n][1][0]);
+   else if(k==='tab'&&t.cur){tab(n,0)}
+   else menu(n);
+   e.stopPropagation()})}
  const ps=t.ps||[],hasPane=ps.length>1;
  bc.innerHTML=`<button type="button" class="bs home" data-bc="home" title="Início" aria-label="Início">${BC_HOME}</button>${BC_SEP}`
   +`<button type="button" class="bs" data-bc="sec">${esc(sc[0])}</button>${BC_SEP}`
@@ -2770,6 +2772,53 @@ LGR.mount();
 (function(){const b=$('#nav [data-tab="logger"]');if(!b)return;let d=document.createElement('i');d.className='lgb';d.hidden=true;b.append(d);
  LGR.badge=(n,run)=>{d.hidden=!n&&!run;d.className='lgb'+(run?' run':'');d.textContent=run?'…':n}})();
 })();
+})();
+</script>
+<style>
+.logo{width:42px!important;height:42px!important;border-radius:11px!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201024%201024%27%3E%3Crect%20x%3D%2714%27%20y%3D%2714%27%20width%3D%27996%27%20height%3D%27996%27%20rx%3D%27230%27%20fill%3D%27%23000%27%20stroke%3D%27%23fff%27%20stroke-width%3D%2728%27/%3E%3Cg%20fill%3D%27%23fff%27%3E%3Cpolygon%20points%3D%27512%2C150%20790%2C450%20620%2C450%20620%2C600%20404%2C600%20404%2C450%20234%2C450%27/%3E%3Cpolygon%20points%3D%27270%2C660%20800%2C660%20750%2C750%20220%2C750%27/%3E%3Cpolygon%20points%3D%27320%2C800%20750%2C800%20705%2C875%20275%2C875%27%20opacity%3D%27.5%27/%3E%3C/g%3E%3C/svg%3E") center/cover!important;box-shadow:0 0 16px rgba(255,255,255,.35)!important}
+.logo:after{display:none!important}
+#rail-x{display:none}
+@media(max-width:820px){
+ #rail{width:100vw!important;max-width:none!important;border-right:0}
+ #rail-x{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;transition:transform .3s}
+ #rail-x:active{transform:rotate(90deg) scale(.9)}
+ #rail .rh{padding-top:calc(env(safe-area-inset-top) + 16px)}
+}
+.bc .bs,.bc .bs[aria-current=page]{cursor:pointer;pointer-events:auto}
+#dl{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 12px 12px;gap:8px}
+#dl .l{flex:1;overflow:auto}
+#dl label,#dl .d{display:flex;gap:10px;align-items:center;width:100%;padding:12px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;word-break:break-all}
+#dl .f{display:flex;gap:8px;flex-wrap:wrap}
+</style><script>
+(function(){
+const x=document.createElement('button');x.type='button';x.id='rail-x';x.setAttribute('data-rail','');x.setAttribute('aria-label','Fechar menu');
+x.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+$('#rail .rh').append(x);
+const pick=()=>$('#f-files').click();
+async function browse(F,path){
+ let r;try{try{await F.requestPermissions()}catch(e){}r=await F.readdir({path,directory:'EXTERNAL_STORAGE'})}catch(e){toast('Não consegui abrir Download: '+e.message,1);return pick()}
+ $('#dl')?.remove();const d=document.createElement('div');d.id='dl';
+ d.innerHTML='<b></b><small>Faltam arquivos? Nas configurações do Android, ative "Acesso a todos os arquivos" para o Pushdeck.</small><div class="l"></div><div class="f"><button class="btn gray sm" data-a="back">Voltar</button><button class="btn gray sm" data-a="sys">Seletor do sistema</button><button class="btn sm" data-a="ok">Adicionar marcados</button></div>';
+ d.querySelector('b').textContent=path;const l=d.querySelector('.l');
+ r.files.sort((a,b)=>(a.type==='file')-(b.type==='file')||a.name.localeCompare(b.name)).forEach(f=>{
+  const dir=f.type==='directory',el=document.createElement(dir?'button':'label');
+  if(dir){el.className='d';el.textContent='📁 '+f.name;el.onclick=()=>browse(F,path+'/'+f.name)}
+  else{const c=document.createElement('input');c.type='checkbox';c.value=f.name;el.append(c,f.name)}
+  l.append(el)});
+ if(!r.files.length)l.textContent='Nada para mostrar aqui.';
+ d.onclick=async e=>{e.stopPropagation();const a=e.target.dataset.a;if(!a)return;
+  if(a==='sys'){d.remove();pick()}
+  else if(a==='back'){if(path==='Download')d.remove();else browse(F,path.slice(0,path.lastIndexOf('/')))}
+  else{const names=[...l.querySelectorAll('input:checked')].map(c=>c.value);if(!names.length)return toast('Marque algum arquivo',1);
+   try{const out=[];for(const n of names){const f=await F.readFile({path:path+'/'+n,directory:'EXTERNAL_STORAGE'});out.push(new File([Uint8Array.from(atob(f.data),ch=>ch.charCodeAt(0))],n))}d.remove();addFiles(out)}
+   catch(err){toast('Erro ao ler: '+err.message,1)}}};
+ document.body.append(d)}
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#b-files'))return;e.preventDefault();e.stopImmediatePropagation();
+ const C=window.Capacitor,F=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins.Filesystem;
+ if(F)return browse(F,'Download');
+ if(window.showOpenFilePicker){try{const hs=await showOpenFilePicker({multiple:true,startIn:'downloads'});return addFiles(await Promise.all(hs.map(h=>h.getFile())))}catch(err){if(err.name==='AbortError')return}}
+ pick()},true);
 })();
 </script>
 </body>
