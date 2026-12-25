@@ -1076,8 +1076,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div class="list" id="list"><div class="empty">Fila vazia</div></div>
     <div class="sec">Publicar</div>
     <div id="secwarn"></div>
-    <div class="bar"><div id="bar"></div></div>
-    <div class="gorow"><button class="btn xl" id="b-go">Enviar para o GitHub</button><button class="btn gray xl" id="b-stop" hidden>Parar</button></div>
+        <div class="gorow"><button type="button" class="btn xl" id="b-go" disabled><span class="t">Enviar para o GitHub</span><span class="c" aria-live="polite"></span></button><button class="btn gray xl" id="b-stop" hidden>Parar</button></div>
     <div class="tm"><div class="tmh"><span>Terminal</span><button type="button" class="btn gray sm" id="tm-copy">Copiar</button><button type="button" class="btn gray sm" id="tm-clear">Limpar</button></div><pre id="term"></pre><div class="tmg" id="tm-grip" title="Arraste para redimensionar"><i></i></div></div>
   </div>
 </section>
@@ -1905,7 +1904,7 @@ function renderNow(){
  let l=S.files.filter(f=>!f.gone&&full(f).toLowerCase().includes(q));
  l.sort((a,b)=>S.sort==='size'?b.size-a.size:S.sort==='status'?st(a).localeCompare(st(b)):a.rel.localeCompare(b.rel));
  $('#list').innerHTML=l.length?l.map((f,i)=>`<div class="item" data-id="${f.id}" ><input class="circ" type="checkbox" ${f.sel?'checked':''}><div><input type="text" value="${esc(f.rel)}" autocapitalize="off"><small>${fmt(f.size)} - ${esc(full(f))}</small></div><span class="tag ${st(f)}">${st(f)==='rep'?'SUBSTITUI':st(f)==='chk'?'…':'NOVO'}</span>${KB.btn('q')}<button class="x"></button></div>`).join(''):`<div class="empty">${S.files.length?'Nada encontrado no filtro':'Fila vazia'}</div>`;
- qbar(l);
+ qbar(l);if(!$('#b-go').dataset.s)$('#b-go').disabled=!canSend();
  const sel=S.files.filter(f=>f.sel),rep=sel.filter(f=>st(f)==='rep').length;
  $('#s-files').textContent=sel.length;$('#s-size').textContent=fmt(sel.reduce((a,f)=>a+f.size,0));{const ck=!treeReady();$('#s-new').textContent=ck?'…':sel.length-rep;$('#s-rep').textContent=ck?'…':rep}$('#s-commits').textContent=S.hist.length;exTree();status();renderDiff();
  const big=sel.filter(f=>f.size>45*1024*1024),sw=$('#secwarn');if(sw)sw.innerHTML=big.length?`<div class="warnbox">⚠ ${big.length} arquivo(s) grande(s) (>45MB) na seleção — o GitHub recusa acima de 100MB e o envio pode demorar</div>`:''}
@@ -1932,7 +1931,7 @@ $('#b-rm').onclick=()=>qdrop(f=>!f.sel);$('#b-clear').onclick=()=>qdrop(()=>fals
 
 /* ---------- envio ---------- */
 const b64=blob=>()=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
-async function send(){
+async function sendNow(){
  if(S.busy)return;const [o,r]=rv(),b=P['p-branch'].v;
  if(!GH.token||!r)return toast('Conecte e escolha um repositório',1);
  const sel=S.files.filter(f=>f.sel);if(!sel.length)return toast('Nenhum arquivo marcado',1);
@@ -1947,15 +1946,22 @@ async function send(){
   if(!await dlg({title:'Erros encontrados no código',text:'O Logger achou problemas que podem quebrar o projeto:\n\n'+list,ok:'Enviar mesmo assim',cancel:'Voltar e corrigir',danger:true})){tab('logger',1);return log('envio cancelado (erros no código)',1)}}
  if(!navigator.onLine){await queueOffline(o,r,b,files,[],msg);if(!cfg('keep',false))S.files=[];render();return}
  S.busy=true;S.fin=false;const ac=new AbortController();S.ac=ac;sendUI(true);
- try{const c=await GH.commit(o,r,b,files,[],msg,(i,n,p)=>{$('#bar').style.width=(i/n*100)+'%';log(`enviando ${i}/${n}`)},{signal:ac.signal,final:()=>{S.fin=true;const s=$('#b-stop');s.disabled=true;s.textContent='Finalizando...';log('gravando o commit (esta etapa não pode ser parada)',1)}});
+ try{const c=await GH.commit(o,r,b,files,[],msg,(i,n,p)=>{goPct(i/n*100);log(`enviando ${i}/${n}`)},{signal:ac.signal,final:()=>{S.fin=true;const s=$('#b-stop');s.disabled=true;s.textContent='Finalizando...';log('gravando o commit (esta etapa não pode ser parada)',1)}});
   log('commit '+c.sha.slice(0,7)+' criado',1);
   S.hist.unshift({url:`https://github.com/${o}/${r}/commit/${c.sha}`,sha:c.sha,repo:o+'/'+r,branch:b,msg,n:files.length,t:Date.now()});localStorage.pd_hist=JSON.stringify(S.hist.slice(0,200));
   if(!cfg('keep',false))S.files=[];toast('Enviado: '+c.sha.slice(0,7));buzz([30,50,30]);if(cfg('sound',false))beep();await loadTree();renderHist()}
  catch(e){if(aborted(e,ac.signal)){log('Envio interrompido. Nenhum commit foi criado, o repositório não mudou.',1);toast('Envio interrompido')}else if(/Failed to fetch|NetworkError|network/i.test(e.message)){log('sem conexão — guardando na fila offline',1);await queueOffline(o,r,b,files,[],msg);if(!cfg('keep',false))S.files=[];render()}else{log('ERRO: '+e.message,1);toast(e.message,1)}}
- S.busy=false;S.ac=null;sendUI(false);setTimeout(()=>$('#bar').style.width=0,1600)}
-function sendUI(on){const g=$('#b-go'),s=$('#b-stop');g.disabled=on;g.textContent=on?'Enviando...':'Enviar para o GitHub';s.hidden=!on;s.disabled=false;s.textContent='Parar'}
+ S.busy=false;S.ac=null;sendUI(false);}
+function sendUI(on){const s=$('#b-stop');s.disabled=false;s.textContent='Parar'}
+function goPct(p){const g=$('#b-go');g.style.setProperty('--p',p+'%');$('.c',g).textContent=Math.round(p)+'%'}
+const canSend=()=>S.files.some(f=>f.sel&&!f.gone);
+async function send(){const g=$('#b-go');if(g.dataset.s)return;
+ g.dataset.s='load';g.disabled=false;goPct(0);$('.c',g).textContent='';g.setAttribute('aria-label','Enviando. Toque para parar');
+ const n=S.hist.length;try{await sendNow()}finally{
+  if(S.hist.length>n){g.dataset.s='ok';$('.c',g).textContent='✓';await new Promise(k=>setTimeout(k,1500))}
+  delete g.dataset.s;g.removeAttribute('aria-label');g.disabled=!canSend()}}
 $('#b-stop').onclick=()=>{if(!S.ac||S.fin)return;buzz(12);S.ac.abort();const s=$('#b-stop');s.disabled=true;s.textContent='Parando...';log('parando o envio...')};
-$('#b-go').onclick=()=>send();
+$('#b-go').onclick=e=>{if(e.currentTarget.dataset.s){if(S.busy)$('#b-stop').onclick()}else{buzz(12);send()}};
 
 /* ---------- repositorio: navegar, marcar, excluir ---------- */
 function renderRepo(){
@@ -2819,5 +2825,22 @@ document.addEventListener('click',async e=>{
 })();
 </script>
 <style>.bc .bs.sub{margin-right:4px;border:1px solid var(--line)}.bc .bs.sub[aria-current=page]{background:var(--fg)!important;color:var(--bg)!important}</style>
+<style>
+.gorow{justify-content:center}.gorow #b-stop{display:none!important}
+.gorow #b-go.btn.xl{position:relative;flex:none;width:100%;height:60px;padding:0;border-radius:30px;font-size:16px;font-weight:700;overflow:hidden;isolation:isolate;transition:width .55s cubic-bezier(.65,0,.35,1),border-radius .55s,transform .2s,opacity .3s,background .3s}
+#b-go:disabled{opacity:.3;cursor:not-allowed}
+#b-go:not(:disabled):active{transform:scale(.96)}
+#b-go .t,#b-go .c{position:absolute;inset:0;display:grid;place-items:center;white-space:nowrap;transition:opacity .25s,transform .4s}
+#b-go .c{opacity:0;transform:scale(.4);font-size:13px}
+.gorow #b-go.btn.xl[data-s]{width:60px}
+#b-go[data-s] .t{opacity:0;transform:scale(.6)}
+#b-go[data-s] .c{opacity:1;transform:none}
+#b-go[data-s=load]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:conic-gradient(transparent 20%,var(--bg));animation:gospin .8s linear infinite}
+#b-go[data-s=load]::after{content:"";position:absolute;inset:5px;z-index:-1;border-radius:50%;background:var(--fg)}
+.gorow #b-go.btn.xl[data-s=ok]{background:var(--green);color:#000;animation:gopop .45s}
+#b-go[data-s=ok] .c{font-size:28px}
+@keyframes gospin{to{transform:rotate(360deg)}}
+@keyframes gopop{50%{transform:scale(1.18)}}
+</style>
 </body>
 </html>
