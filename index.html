@@ -1076,7 +1076,7 @@ body.rail-on .hbg .pn{opacity:1}body.rail-on .hbg .pd{opacity:0}
     <div class="list" id="list"><div class="empty">Fila vazia</div></div>
     <div class="sec">Publicar</div>
     <div id="secwarn"></div>
-        <div class="gorow"><button type="button" class="btn xl" id="b-go" disabled><span class="t">Enviar para o GitHub</span><span class="c" aria-live="polite"></span></button><button class="btn gray xl" id="b-stop" hidden>Parar</button></div>
+        <div class="gorow"><button type="button" class="btn xl" id="b-go" disabled><span class="t">Enviar</span><span class="c" aria-live="polite"></span></button><button class="btn gray xl" id="b-stop" hidden>Parar</button></div>
     <div class="tm"><div class="tmh"><span>Terminal</span><button type="button" class="btn gray sm" id="tm-copy">Copiar</button><button type="button" class="btn gray sm" id="tm-clear">Limpar</button></div><pre id="term"></pre><div class="tmg" id="tm-grip" title="Arraste para redimensionar"><i></i></div></div>
   </div>
 </section>
@@ -1953,10 +1953,10 @@ async function sendNow(){
  catch(e){if(aborted(e,ac.signal)){log('Envio interrompido. Nenhum commit foi criado, o repositório não mudou.',1);toast('Envio interrompido')}else if(/Failed to fetch|NetworkError|network/i.test(e.message)){log('sem conexão — guardando na fila offline',1);await queueOffline(o,r,b,files,[],msg);if(!cfg('keep',false))S.files=[];render()}else{log('ERRO: '+e.message,1);toast(e.message,1)}}
  S.busy=false;S.ac=null;sendUI(false);}
 function sendUI(on){const s=$('#b-stop');s.disabled=false;s.textContent='Parar'}
-function goPct(p){const g=$('#b-go');g.style.setProperty('--p',p+'%');$('.c',g).textContent=Math.round(p)+'%'}
+function goPct(p){$('#b-go').setAttribute('aria-label','Publicando, '+Math.round(p)+'%. Toque para parar')}
 const canSend=()=>S.files.some(f=>f.sel&&!f.gone);
 async function send(){const g=$('#b-go');if(g.dataset.s)return;
- g.dataset.s='load';g.disabled=false;goPct(0);$('.c',g).textContent='';g.setAttribute('aria-label','Enviando. Toque para parar');
+ g.dataset.s='load';g.disabled=false;goPct(0);$('.c',g).innerHTML='<i class="sp"></i><span>Publicando<span class="dots">...</span></span>';
  const n=S.hist.length;try{await sendNow()}finally{
   if(S.hist.length>n){g.dataset.s='ok';$('.c',g).textContent='✓';await new Promise(k=>setTimeout(k,1500))}
   delete g.dataset.s;g.removeAttribute('aria-label');g.disabled=!canSend()}}
@@ -2784,7 +2784,7 @@ window.PD={$,toast,addFiles,S,OP,ED}; // usado pelos scripts abaixo
 #rail-x{display:none}
 @media(max-width:820px){
  #rail{width:100vw!important;max-width:none!important;border-right:0}
- #rail-x{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer;transition:transform .3s}
+ #rail-x{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;flex:none;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;transition:transform .3s}
  #rail-x:active{transform:rotate(90deg) scale(.9)}
  #rail .rh{padding-top:calc(env(safe-area-inset-top) + 16px)}
 }
@@ -2837,12 +2837,12 @@ document.addEventListener('click',async e=>{
 .gorow #b-go.btn.xl[data-s]{width:60px}
 #b-go[data-s] .t{opacity:0;transform:scale(.6)}
 #b-go[data-s] .c{opacity:1;transform:none}
-.gorow #b-go.btn.xl[data-s=load]{width:100%;height:44px;border-radius:12px;background:transparent;color:var(--fg);box-shadow:none}
-/* barra de progresso */
-#b-go[data-s=load]::before,#b-go[data-s=load]::after{content:"";position:absolute;top:8px;left:0;height:10px;border-radius:5px}
-#b-go[data-s=load]::before{right:0;background:var(--line)}
-#b-go[data-s=load]::after{width:var(--p,0%);background:var(--fg);transition:width .8s cubic-bezier(.22,.61,.36,1)}
-#b-go[data-s=load] .c{align-content:end;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.gorow #b-go.btn.xl[data-s=load]{width:100%;background:#0a84ff;color:#fff;box-shadow:none}
+/* Publicando: spinner redondo e três pontos */
+#b-go[data-s=load] .c{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:700}
+#b-go .sp{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:gospin .7s linear infinite}
+#b-go .dots{display:inline-block;animation:godots 1.6s step-end infinite}
+@keyframes godots{0%{clip-path:inset(0)}25%{clip-path:inset(0 33.3% 0 0)}50%{clip-path:inset(0 66.6% 0 0)}75%{clip-path:inset(0)}}
 .gorow #b-go.btn.xl[data-s=ok]{background:var(--green);color:#000;animation:gopop .45s}
 #b-go[data-s=ok] .c{font-size:28px}
 @keyframes gospin{to{transform:rotate(360deg)}}
