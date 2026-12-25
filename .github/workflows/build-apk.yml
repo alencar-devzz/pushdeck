@@ -18,7 +18,7 @@ jobs:
       - name: Montar www
         run: |
           mkdir www
-          cp -r index.html manifest.json sw.js icons www/
+          cp -r index.html manifest.json sw.js icons css www/
       - run: npx cap add android
       - run: npx cap sync android
       - name: Permissao para ler a pasta Download
