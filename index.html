@@ -2520,12 +2520,10 @@ function renderCrumb(n){if(!CRUMB_ON)return;const t=$('#t-'+n),sc=SEC_OF[n];if(!
  if(!bc){bc=document.createElement('nav');bc.className='bc';bc.setAttribute('aria-label','Você está em');
   if(n==='editor'){const tg=$('#x-tg',h);if(tg)tg.after(bc);else h.prepend(bc)}else h.append(bc);
   bc.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;buzz(6);
-   const k=b.dataset.bc,menu=key=>{$$('#nav .grp').forEach(x=>x.classList.toggle('open',x.dataset.g===key));document.body.classList.add('rail-on');$('#nav .grp[data-g="'+key+'"]')?.scrollIntoView({block:'nearest'})};
-   if(k==='home'){tab('enviar',0);scrollTo({top:0,behavior:'smooth'})}
-   else if(k==='sec')menu(SEC_OF[n][1][0]);
-   else if(k==='tab'&&t.cur){tab(n,0)}
-   else menu(n);
-   e.stopPropagation()})}
+   const k=b.dataset.bc;
+   const [dest,i]=k==='home'?['enviar',0]:k==='sec'?[SEC_OF[n][1][0],0]:k==='tab'?[n,0]:[n,t.cur];
+   tab(dest,i);scrollTo({top:0,behavior:'smooth'});
+   const d=$('#t-'+dest),alvo=d.ps?d.ps[i]:d;alvo.animate([{opacity:.2,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})})}
  const ps=t.ps||[],hasPane=ps.length>1;
  bc.innerHTML=`<button type="button" class="bs home" data-bc="home" title="Início" aria-label="Início">${BC_HOME}</button>${BC_SEP}`
   +`<button type="button" class="bs" data-bc="sec">${esc(sc[0])}</button>${BC_SEP}`
