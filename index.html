@@ -2521,15 +2521,14 @@ function renderCrumb(n){if(!CRUMB_ON)return;const t=$('#t-'+n),sc=SEC_OF[n];if(!
   if(n==='editor'){const tg=$('#x-tg',h);if(tg)tg.after(bc);else h.prepend(bc)}else h.append(bc);
   bc.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(!b)return;buzz(6);
    const k=b.dataset.bc;
-   const [dest,i]=k==='home'?['enviar',0]:k==='sec'?[SEC_OF[n][1][0],0]:k==='tab'?[n,0]:[n,t.cur];
+   const [dest,i]=k==='home'?['enviar',0]:k==='sec'?[SEC_OF[n][1][0],0]:k==='tab'?[n,0]:[n,+b.dataset.i];
    tab(dest,i);scrollTo({top:0,behavior:'smooth'});
    const d=$('#t-'+dest),alvo=d.ps?d.ps[i]:d;alvo.animate([{opacity:.2,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})})}
  const ps=t.ps||[],hasPane=ps.length>1;
  bc.innerHTML=`<button type="button" class="bs home" data-bc="home" title="Início" aria-label="Início">${BC_HOME}</button>${BC_SEP}`
-  +`<button type="button" class="bs" data-bc="sec">${esc(sc[0])}</button>${BC_SEP}`
   +`<button type="button" class="bs" data-bc="tab"${hasPane?'':' aria-current="page"'}>${esc(NAMES[n])}</button>`
-  +(hasPane?`${BC_SEP}<button type="button" class="bs" data-bc="pane" aria-current="page">${esc(ps[t.cur].dataset.n)}</button>`:'');
- bc.scrollLeft=bc.scrollWidth}
+  +(hasPane?BC_SEP+ps.map((p,i)=>`<button type="button" class="bs sub" data-bc="pane" data-i="${i}"${i===t.cur?' aria-current="page"':''}>${esc(p.dataset.n)}</button>`).join(''):'');
+ const at=$('.sub[aria-current]',bc);bc.scrollLeft=at?at.offsetLeft-bc.offsetLeft-60:0}
 CRUMB_ON=true;TABS.forEach(k=>renderCrumb(k));
 
 /* ---------- metricas ---------- */
@@ -2819,5 +2818,6 @@ document.addEventListener('click',async e=>{
  pick()},true);
 })();
 </script>
+<style>.bc .bs.sub{margin-right:4px;border:1px solid var(--line)}.bc .bs.sub[aria-current=page]{background:var(--fg)!important;color:var(--bg)!important}</style>
 </body>
 </html>
