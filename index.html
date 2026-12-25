@@ -2774,6 +2774,7 @@ LGR.host={
 LGR.mount();
 (function(){const b=$('#nav [data-tab="logger"]');if(!b)return;let d=document.createElement('i');d.className='lgb';d.hidden=true;b.append(d);
  LGR.badge=(n,run)=>{d.hidden=!n&&!run;d.className='lgb'+(run?' run':'');d.textContent=run?'…':n}})();
+window.PD={$,toast,addFiles,S,OP,ED}; // usado pelos scripts abaixo
 })();
 })();
 </script>
@@ -2794,6 +2795,7 @@ LGR.mount();
 #dl .f{display:flex;gap:8px;flex-wrap:wrap}
 </style><script>
 (function(){
+const {$,toast,addFiles}=window.PD;
 const x=document.createElement('button');x.type='button';x.id='rail-x';x.setAttribute('data-rail','');x.setAttribute('aria-label','Fechar menu');
 x.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 $('#rail .rh').append(x);
@@ -2848,6 +2850,7 @@ document.addEventListener('click',async e=>{
 </style>
 <script>
 (function(){
+const {toast,S,OP,ED}=window.PD;
 let base=null,aviso=null;
 async function ver(){
  if(document.hidden||!navigator.onLine)return;
